@@ -1,7 +1,11 @@
 import { hasRecordlySession } from "./recordlyAuth";
 
-/** Local-only builds skip cloud login, not OS screen/microphone permissions. */
+/** Local builds skip cloud login by default, not OS screen/microphone permissions. */
+export function skipsSignInOnboarding(): boolean {
+	return import.meta.env.VITE_SKIP_ONBOARDING !== "false";
+}
+
 export async function canStartLocalRecording(): Promise<boolean> {
-	if (import.meta.env.VITE_SKIP_ONBOARDING === "true") return true;
+	if (skipsSignInOnboarding()) return true;
 	return hasRecordlySession().catch(() => false);
 }

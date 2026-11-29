@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { app, BrowserWindow, ipcMain } from "electron";
+import { APP_PROTOCOL } from "../src/lib/appIdentity";
 
 const DEV_CALLBACK_HOST = "127.0.0.1:43821";
 const DEV_CALLBACK_ORIGIN = `http://${DEV_CALLBACK_HOST}`;
@@ -25,7 +26,7 @@ function callbackHeaders(contentType: string) {
 }
 
 export function createAuthCallbackController({ isDev, focusApp }: AuthCallbackOptions) {
-	const protocol = isDev ? "recordly-dev" : "recordly";
+	const protocol = isDev ? `${APP_PROTOCOL}-dev` : APP_PROTOCOL;
 	let pendingUrl: string | null = null;
 	let server: Server | null = null;
 

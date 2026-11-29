@@ -1,3 +1,4 @@
+import { APP_ICON, APP_NAME, UPSTREAM_NAME, UPSTREAM_URL } from "@/lib/appIdentity";
 import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
 import { RecordNewButton } from "./RecordNewButton";
 import { SidebarCards } from "./SidebarCards";
@@ -43,13 +44,22 @@ export function DashboardSidebar({
 				aria-label="Library navigation"
 				className="flex w-48 shrink-0 flex-col bg-transparent px-4 pb-5 pt-12 lg:w-56"
 			>
-				<div className="mb-4 flex h-10 items-center gap-2.5 px-3">
+				<div className="mb-4 flex min-h-10 items-center gap-2 px-3">
 					<img
-						src={`${import.meta.env.BASE_URL}app-icons/recordly-64.png`}
+						src={`${import.meta.env.BASE_URL}${APP_ICON}`}
 						alt=""
-						className="size-7 rounded-lg"
+						className="size-7 shrink-0 rounded-lg"
 					/>
-					<span className="text-[15px] font-semibold tracking-tight">Recordly</span>
+					<div>
+						<div className="text-[13px] font-semibold leading-tight">{APP_NAME}</div>
+						<button
+							type="button"
+							className="text-[11px] text-muted-foreground hover:underline"
+							onClick={() => void window.electronAPI.openExternalUrl(UPSTREAM_URL)}
+						>
+							Based on {UPSTREAM_NAME}
+						</button>
+					</div>
 				</div>
 				<RecordNewButton busy={busy} run={run} className="mb-5 w-full" />
 				<nav className="space-y-1">

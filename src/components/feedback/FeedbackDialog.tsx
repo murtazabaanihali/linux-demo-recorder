@@ -9,6 +9,7 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { ChatDots, File, X } from "@/components/ui/icons";
+import { PROJECT_ISSUES_URL } from "@/lib/appIdentity";
 import { feedbackDiagnostics } from "@/lib/feedback/diagnostics";
 import {
 	feedbackErrorMessage,
@@ -45,6 +46,22 @@ export function FeedbackDialog({
 		setFiles(next);
 		setError("");
 	}
+
+	if (!auth.configured) {
+		return (
+			<Button
+				variant="ghost"
+				size="sm"
+				className={className}
+				aria-label="Report an issue"
+				onPress={() => void window.electronAPI.openExternalUrl(PROJECT_ISSUES_URL)}
+			>
+				<ChatDots className="size-4" />
+				{showLabel && "Report an issue"}
+			</Button>
+		);
+	}
+
 	return (
 		<Dialog
 			open={open}

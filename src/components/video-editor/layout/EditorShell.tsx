@@ -26,6 +26,7 @@ import type { useProjectState } from "../state/useProjectState";
 import type { useTimelineState } from "../state/useTimelineState";
 import { CropEditorDialog } from "./CropEditorDialog";
 import { EditorDialogs } from "./EditorDialogs";
+import { skipsSignInOnboarding } from "@/lib/auth/localRecordingAccess";
 import { getStartupView } from "@/lib/startupView";
 import { HomeLoadingSkeleton } from "../dashboard/HomeLoadingSkeleton";
 import { EditorLoadingSkeleton } from "./EditorLoadingSkeleton";
@@ -152,10 +153,7 @@ export function EditorShell(props: Props) {
 		),
 		[settingsPanelProps, showOnboarding, auth.user],
 	);
-	// Opt-in for local-only development and packaged builds. This only skips
-	// onboarding; hosted cloud features still require real authentication.
-	const skipOnboarding = import.meta.env.VITE_SKIP_ONBOARDING === "true";
-	const onboarding = skipOnboarding ? null : (
+	const onboarding = skipsSignInOnboarding() ? null : (
 		<OnboardingController
 			requestNonce={onboardingRequest}
 			ready={!project.loading && !auth.loading}

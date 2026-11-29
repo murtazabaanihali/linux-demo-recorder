@@ -1,6 +1,6 @@
-# Recordly authentication setup
+# Optional authentication setup
 
-Recordly requires a non-anonymous Supabase Auth session before onboarding can advance to permissions or recording can start. The sign-in dialog uses email magic links and whichever of Google, Microsoft, or GitHub OAuth are enabled in the configured project; there is no guest or local demo login. Sessions persist across app restarts. The desktop application uses PKCE and returns from the system browser through a loopback callback in development and `recordly://auth/callback` in production. The dialog reads `/auth/v1/settings` and shows only enabled OAuth providers. SAML is intentionally hidden until configured.
+Linux Demo Recorder does not require an account for local recording. These instructions apply only to developers using their own Supabase project. Set `VITE_SKIP_ONBOARDING=false` before building if you want to require sign-in for recording. The inherited sign-in flow uses email magic links or configured OAuth providers. It uses PKCE with a loopback callback in development and `linux-demo-recorder://auth/callback` in production.
 
 ## Account and permission settings
 
@@ -13,7 +13,7 @@ Recordly requires a non-anonymous Supabase Auth session before onboarding can ad
 1. Create a Supabase project.
 2. In **Project settings → API**, copy the project URL and publishable key.
 3. Copy `.env.example` to `.env.local` and fill in both values. Never use the service-role key in the desktop application.
-4. In **Authentication → URL configuration**, add `recordly://auth/callback` and `http://127.0.0.1:43821/auth/callback` to the redirect allow list.
+4. In **Authentication → URL configuration**, add `linux-demo-recorder://auth/callback` and `http://127.0.0.1:43821/auth/callback` to the redirect allow list.
 
 Enable email authentication and allow new sign-ups for magic links. Request the email from Recordly, then open it on the same computer with Recordly running. Configure production SMTP as described in `services/supabase/EMAIL_SETUP.md`.
 
@@ -48,7 +48,7 @@ The auth helper supports extracting a work email domain for SAML; this option is
 
 Restart `npm run dev` after creating `.env.local`. Open an editor and verify:
 
-1. Without a session, **Welcome to Recordly** opens and cannot be skipped or dismissed.
+1. Without a session, **Welcome to Linux Demo Recorder** opens and cannot be skipped or dismissed.
 2. Request an email magic link. Sending the email alone must not grant access. Opening the link exchanges its PKCE code for a persistent Supabase session and advances to **Permissions**.
 3. OAuth opens the system browser and returns to Recordly through the same callback.
 4. On Permissions, **Start recording** opens the recording controls after required system permissions are granted.

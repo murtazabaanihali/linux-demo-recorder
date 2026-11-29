@@ -10,6 +10,7 @@ export default defineConfig({
 	webServer: {
 		env: {
 			RECORDLY_RENDERER_ONLY: "1",
+			VITE_SKIP_ONBOARDING: "false",
 			VITE_SUPABASE_URL: "https://auth.recordly.test",
 			VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ui_test",
 		},

@@ -9,6 +9,7 @@ import {
 	preserveFirstVideoDecodeFailure,
 	type VideoDecodeFailureContext,
 } from "./streamingDecoderSupport";
+import { getVideoDecoderConfig } from "./videoDecoderConfig";
 import {
 	computeVideoSegments,
 	segmentFrameCount,
@@ -116,7 +117,7 @@ async function decodeVideoStreamAttempt(
 		throw new Error("Must call loadMetadata() before decodeAll()");
 	}
 
-	const decoderConfig = await context.demuxer.getDecoderConfig("video");
+	const decoderConfig = await getVideoDecoderConfig(context.demuxer);
 	const codec = context.metadata.codec.toLowerCase();
 	const shouldPreferSoftwareDecode =
 		forceSoftwareDecode || codec.includes("av01") || codec.includes("av1");

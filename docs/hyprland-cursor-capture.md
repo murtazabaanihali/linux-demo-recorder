@@ -33,26 +33,17 @@ This avoids applying an arbitrary fixed offset for startup latency.
 
 ## Local-only builds
 
-Set `VITE_SKIP_ONBOARDING=true` to skip mandatory sign-in onboarding and allow
-local recording without a cloud session:
-
-```sh
-VITE_SKIP_ONBOARDING=true npm run dev
-# Or embed the option in a packaged Linux build:
-VITE_SKIP_ONBOARDING=true npm run build:linux
-```
-
-The option is disabled by default. Vite embeds it at build time, so setting it
-when launching an existing AppImage has no effect. It does not fabricate an
-authenticated session, grant access to cloud features, or bypass OS capture
-permissions. Both the onboarding UI and the local recording session check honor
-the option; skipping only the UI would leave Record unable to start.
+Linux Demo Recorder skips mandatory sign-in for local recording by default.
+A self-hosted build with authentication configured can opt back in by setting
+`VITE_SKIP_ONBOARDING=false` before building. Vite embeds the option at build
+time; setting it when launching an existing AppImage has no effect. This option
+does not grant access to cloud features or bypass OS capture permissions.
 
 ## Manual verification
 
-1. Start Recordly from the Hyprland session (`npm run dev`, or rebuild your package). An already-installed binary will not pick up source changes.
+1. Start Linux Demo Recorder from the Hyprland session (`npm run dev`, or rebuild your package). An already-installed binary will not pick up source changes.
 2. Confirm `hyprctl -j cursorpos` returns changing coordinates as the pointer moves.
-3. Make a new 10–20 second full-screen recording. Move across native Wayland windows as well as Recordly, pause/resume once, and keep moving beyond the first second.
+3. Make a new 10–20 second full-screen recording. Move across native Wayland windows as well as the recorder, pause/resume once, and keep moving beyond the first second.
 4. Check editor playback and an exported video. The overlay should follow the recorded path throughout.
 5. Record again to verify cleanup between recordings. Old recordings with missing/stale telemetry cannot recover their original cursor paths from this change.
 

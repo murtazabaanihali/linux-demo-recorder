@@ -59,7 +59,7 @@ export async function completeSupabaseSignIn(page: Page) {
 	await page.evaluate(() => {
 		window.dispatchEvent(
 			new CustomEvent("recordly-test-auth-callback", {
-				detail: "recordly-dev://auth/callback?code=ui-auth-code",
+				detail: "linux-demo-recorder-dev://auth/callback?code=ui-auth-code",
 			}),
 		);
 	});

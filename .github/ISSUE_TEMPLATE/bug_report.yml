@@ -51,36 +51,14 @@ body:
     validations:
       required: false
 
-  - type: dropdown
-    id: os-type
-    attributes:
-      label: OS
-      description: Operating system
-      options:
-        - Windows
-        - macOS
-        - Linux
-        - Other
-    validations:
-      required: false
-
   - type: input
-    id: os-version
+    id: linux-version
     attributes:
-      label: OS Version
-      description: Please specify your OS version
-      placeholder: e.g., Windows 11, macOS Sonoma, Ubuntu 22.04
+      label: Linux environment
+      description: Include the distro and version, desktop environment or compositor, and X11 or Wayland.
+      placeholder: e.g., Fedora 44, GNOME, Wayland
     validations:
-      required: false
-
-  - type: input
-    id: os-other
-    attributes:
-      label: Other OS
-      description: If you selected "Other" for OS, please specify your operating system
-      placeholder: e.g., FreeBSD, Solaris
-    validations:
-      required: false
+      required: true
 
   - type: textarea
     id: additional-context

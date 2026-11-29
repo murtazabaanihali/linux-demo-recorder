@@ -1,10 +1,11 @@
 import { createClient, type Provider, type User } from "@supabase/supabase-js";
+import { APP_PROTOCOL } from "../appIdentity";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 const callbackUrl = import.meta.env.DEV
 	? "http://127.0.0.1:43821/auth/callback"
-	: "recordly://auth/callback";
+	: `${APP_PROTOCOL}://auth/callback`;
 
 export const recordlyAuthConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 

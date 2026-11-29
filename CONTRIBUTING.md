@@ -1,63 +1,18 @@
-# Contribution Guidelines
+# Contributing to Linux Demo Recorder
 
-Thank you for considering contributing to this project! By contributing, you help make this project better for everyone. Please take a moment to review these guidelines to ensure a smooth contribution process.
+Bug fixes, features, documentation, and testing are welcome. This is an independent Linux-focused fork of [Recordly](https://github.com/webadderallorg/Recordly).
 
-Areas where help is especially valuable:
-- Export optimisations
-- Native screen recording for Linux
-- Wallpaper submissions
-- Extensions (device frames, click effects, render hooks — see [EXTENSIONS.md](./EXTENSIONS.md))
+## Report a bug or request a feature
 
-## How to Contribute
+Use the [project issue tracker](https://github.com/murtazabaanihali/linux-demo-recorder/issues/new/choose). For Linux capture bugs, include your distro, desktop environment or compositor and version, X11 or Wayland session, and capture source. For export bugs, include the source codec if known and your export settings. Review logs and recordings for personal information before sharing them.
 
-1. **Fork the Repository**
-   - Click the "Fork" button at the top right of this repository to create your own copy.
+## Open a pull request
 
-2. **Clone Your Fork**
-   - Clone your forked repository to your local machine:
-     ```bash
-     git clone https://github.com/your-username/Recordly.git
-     ```
+1. Fork this repository, clone your fork, and create a branch.
+2. Follow the [source setup](README.md#build-from-source). Keep the change focused and add a regression test where practical.
+3. Run `npm run typecheck`, `npm run lint`, and `npm test`. For capture changes, record, edit, and export a short clip in the affected Linux session.
+4. Open a pull request against this project's `main`. Explain what changed and how you tested it, including your Linux environment for desktop changes.
 
-3. **Create a New Branch**
-   - Create a branch for your feature or bug fix:
-     ```bash
-     git checkout -b feature/your-feature-name
-     ```
+Help is particularly useful with Wayland and X11 capture, mixed-scale displays, export reliability, and testing across Linux distributions.
 
-4. **Make Changes**
-   - Make your changes.
-
-5. **Test Your Changes**
-   - Test your changes thoroughly to ensure they work as expected and do not break existing functionality.
-
-6. **Commit Your Changes**
-   - Commit your changes with a clear and concise commit message:
-     ```bash
-     git add .
-     git commit -m "Add a brief description of your changes"
-     ```
-
-7. **Push Your Changes**
-   - Push your branch to your forked repository:
-     ```bash
-     git push origin feature/your-feature-name
-     ```
-
-8. **Open a Pull Request**
-   - Go to the original repository and open a pull request from your branch. Provide a clear description of your changes and the problem they solve.
-
-## Reporting Issues
-
-If you encounter a bug or have a feature request, please open an issue in the [Issues](https://github.com/webadderallorg/Recordly/issues) section of this repository. Provide as much detail as possible to help us address the issue effectively.
-
-## Style Guide
-
-- Write clear, concise, and descriptive commit messages.
-- Include comments where necessary to explain complex code.
-
-## License
-
-By contributing to this project, you agree that your contributions will be licensed under the [GNU Affero General Public License v3.0](./LICENSE.md).
-
-Thank you for your contributions!
+Contributions are licensed under the [GNU Affero General Public License v3](LICENSE.md).
