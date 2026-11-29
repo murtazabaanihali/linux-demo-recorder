@@ -27,6 +27,16 @@
 		"delete": "刪除片段"
 	},
 	"effects": {
+		"screenBorder": "螢幕邊框",
+		"webcamBorder": "視訊鏡頭邊框",
+		"borderColor": "邊框顏色",
+		"borderThickness": "邊框粗細",
+		"webcamImage": "影像調整",
+		"resetWebcamImage": "重設影像",
+		"webcamBrightness": "亮度",
+		"webcamContrast": "對比度",
+		"webcamSaturation": "飽和度",
+		"webcamSharpness": "銳利度",
 		"title": "影片效果",
 		"show": "顯示",
 		"showCursor": "顯示游標",

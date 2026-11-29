@@ -15,7 +15,7 @@ Linux Demo Recorder is an independent, Linux-focused build based on [Recordly](h
 
 - **Record** a display or window, with optional microphone audio, system audio where supported, and a webcam overlay.
 - **Edit** in a timeline: trim clips, change playback speed, add annotations, crop the frame, and highlight actions with manual or suggested zooms.
-- **Style and export** with cursor effects, backgrounds, padding, and shadows. Save your work as a `.recordly` project or export to MP4 or GIF.
+- **Style and export** with cursor effects, backgrounds, padding, and shadows. In the editor, use **Scene → Frame → Screen border** or **Webcam → Webcam border** to set each border’s color and thickness. Under **Webcam → Image adjustments**, change brightness, contrast, saturation, or sharpness and see the result immediately, even while paused. **Reset image** restores the original look without changing the crop, position, or border. These edits don’t modify the recorded footage and are included in MP4 and GIF exports. Save your work as a `.recordly` project.
 
 ## What this fork changes
 

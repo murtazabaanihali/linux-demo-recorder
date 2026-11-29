@@ -5,6 +5,11 @@ import { ASPECT_RATIOS, type AspectRatio, isCustomAspectRatio } from "@/utils/as
 import { closeClipGaps, rippleRegionAnchors, rippleRegions } from "./clipSequence";
 import { CURSOR_MOTION_PRESETS, resolveCursorMotionPresetId } from "./cursorMotionPresets";
 import {
+	type FrameBorderSettings,
+	normalizeFrameBorder,
+	normalizeWebcamImageAdjustments,
+} from "./frameAppearance";
+import {
 	ADVANCED_VERTICAL_PADDING_MAX,
 	type AnnotationRegion,
 	type AudioRegion,
@@ -119,6 +124,7 @@ export interface ProjectEditorState {
 	cursorClickBounceDuration: number;
 	cursorSway: number;
 	borderRadius: number;
+	screenBorder: FrameBorderSettings;
 	padding: Padding;
 	cropRegion: CropRegion;
 	zoomRegions: ZoomRegion[];
@@ -885,6 +891,7 @@ export function normalizeProjectEditor(editor: Partial<ProjectEditorState>): Pro
 		cursorSway: isFiniteNumber((editor as Partial<ProjectEditorState>).cursorSway)
 			? clamp((editor as Partial<ProjectEditorState>).cursorSway as number, 0, 2)
 			: DEFAULT_CURSOR_SWAY,
+		screenBorder: normalizeFrameBorder(editor.screenBorder),
 		borderRadius: isFiniteNumber(editor.borderRadius)
 			? clamp(editor.borderRadius, 0, 50)
 			: getDefaultBorderRadiusPercent(),
@@ -957,6 +964,8 @@ export function normalizeProjectEditor(editor: Partial<ProjectEditorState>): Pro
 			mirror:
 				typeof webcam.mirror === "boolean" ? webcam.mirror : DEFAULT_WEBCAM_OVERLAY.mirror,
 			cropRegion: normalizeWebcamCropRegion(webcam.cropRegion),
+			border: normalizeFrameBorder(webcam.border),
+			imageAdjustments: normalizeWebcamImageAdjustments(webcam.imageAdjustments),
 			positionPreset:
 				webcam.positionPreset === "top-left" ||
 				webcam.positionPreset === "top-center" ||

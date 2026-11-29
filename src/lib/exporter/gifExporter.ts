@@ -1,4 +1,5 @@
 import GIF from "gif.js";
+import type { FrameBorderSettings } from "@/components/video-editor/frameAppearance";
 import type {
 	AnnotationRegion,
 	AutoCaptionSettings,
@@ -56,6 +57,7 @@ interface GifExporterConfig {
 	zoomOutEasing?: ZoomTransitionEasing;
 	connectedZoomEasing?: ZoomTransitionEasing;
 	borderRadius?: number;
+	screenBorder?: FrameBorderSettings;
 	padding?: Padding | number;
 	videoPadding?: Padding | number;
 	cropRegion: CropRegion;
@@ -156,6 +158,7 @@ export function buildGifFrameRendererConfig(
 		zoomOutEasing: config.zoomOutEasing,
 		connectedZoomEasing: config.connectedZoomEasing,
 		borderRadius: config.borderRadius,
+		screenBorder: config.screenBorder,
 		padding: config.padding,
 		cropRegion: config.cropRegion,
 		webcam: config.webcam,

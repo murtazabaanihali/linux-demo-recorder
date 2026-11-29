@@ -1,6 +1,6 @@
 import type { Graphics } from "pixi.js";
 
-interface SquircleRect {
+export interface SquircleRect {
 	x: number;
 	y: number;
 	width: number;

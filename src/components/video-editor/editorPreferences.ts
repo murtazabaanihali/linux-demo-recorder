@@ -45,6 +45,7 @@ type PersistedEditorControls = Pick<
 	| "cursorClickBounceDuration"
 	| "cursorSway"
 	| "borderRadius"
+	| "screenBorder"
 	| "padding"
 	| "webcam"
 	| "aspectRatio"
@@ -122,6 +123,7 @@ export const DEFAULT_EDITOR_PREFERENCES: EditorPreferences = {
 	cursorClickBounceDuration: DEFAULT_EDITOR_CONTROLS.cursorClickBounceDuration,
 	cursorSway: DEFAULT_EDITOR_CONTROLS.cursorSway,
 	borderRadius: DEFAULT_EDITOR_CONTROLS.borderRadius,
+	screenBorder: DEFAULT_EDITOR_CONTROLS.screenBorder,
 	borderRadiusUnit: "percent",
 	padding: DEFAULT_EDITOR_CONTROLS.padding,
 	webcam: DEFAULT_EDITOR_CONTROLS.webcam,
@@ -319,6 +321,7 @@ function normalizeEditorControls(
 			sanitizedRaw.cursorClickBounceDuration ?? fallback.cursorClickBounceDuration,
 		cursorSway: sanitizedRaw.cursorSway ?? fallback.cursorSway,
 		borderRadius: sanitizedRaw.borderRadius ?? fallback.borderRadius,
+		screenBorder: sanitizedRaw.screenBorder ?? fallback.screenBorder,
 		padding: sanitizedRaw.padding ?? fallback.padding,
 		webcam: sanitizedRaw.webcam ?? fallback.webcam,
 		aspectRatio: sanitizedRaw.aspectRatio ?? fallback.aspectRatio,
@@ -362,6 +365,7 @@ function normalizeEditorControls(
 		cursorClickBounceDuration: normalized.cursorClickBounceDuration,
 		cursorSway: normalized.cursorSway,
 		borderRadius: normalized.borderRadius,
+		screenBorder: normalized.screenBorder,
 		padding: normalized.padding,
 		webcam: normalized.webcam,
 		aspectRatio: normalized.aspectRatio,

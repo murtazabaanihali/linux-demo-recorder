@@ -170,6 +170,8 @@ export function useEditorSettingsPanelProps(input: Input): ComponentProps<typeof
 		cursorSway: appearance.cursorSway,
 		onCursorSwayChange: appearance.setCursorSway,
 		borderRadius: appearance.borderRadius,
+		screenBorder: appearance.screenBorder,
+		onScreenBorderChange: appearance.setScreenBorder,
 		onBorderRadiusChange: appearance.setBorderRadius,
 		webcam: appearance.webcam,
 		webcamPreviewSrc: appearance.webcam.sourcePath ? appearance.resolvedWebcamVideoUrl : null,

@@ -1,3 +1,10 @@
+import {
+	DEFAULT_FRAME_BORDER,
+	DEFAULT_WEBCAM_IMAGE_ADJUSTMENTS,
+	type FrameBorderSettings,
+	type WebcamImageAdjustments,
+} from "./frameAppearance";
+
 export type ZoomDepth = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ZoomFocus {
@@ -134,6 +141,8 @@ export type WebcamPositionPreset =
 	| "custom";
 
 export interface WebcamOverlaySettings {
+	imageAdjustments?: WebcamImageAdjustments;
+	border?: FrameBorderSettings;
 	/** Source-time intervals containing webcam footage in an imported sequence. */
 	visibleRanges?: { startMs: number; endMs: number }[];
 	enabled: boolean;
@@ -202,6 +211,8 @@ export const DEFAULT_WEBCAM_POSITION_Y = 1;
 export const DEFAULT_WEBCAM_TIME_OFFSET_MS = 0;
 
 export const DEFAULT_WEBCAM_OVERLAY: WebcamOverlaySettings = {
+	border: DEFAULT_FRAME_BORDER,
+	imageAdjustments: DEFAULT_WEBCAM_IMAGE_ADJUSTMENTS,
 	enabled: false,
 	sourcePath: null,
 	timeOffsetMs: DEFAULT_WEBCAM_TIME_OFFSET_MS,

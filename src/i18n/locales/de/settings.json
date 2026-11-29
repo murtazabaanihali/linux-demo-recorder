@@ -27,6 +27,16 @@
 		"delete": "Clip löschen"
 	},
 	"effects": {
+		"screenBorder": "Bildschirmrahmen",
+		"webcamBorder": "Webcam-Rahmen",
+		"borderColor": "Rahmenfarbe",
+		"borderThickness": "Rahmenstärke",
+		"webcamImage": "Bildanpassungen",
+		"resetWebcamImage": "Bild zurücksetzen",
+		"webcamBrightness": "Helligkeit",
+		"webcamContrast": "Kontrast",
+		"webcamSaturation": "Sättigung",
+		"webcamSharpness": "Schärfe",
 		"title": "Videoeffekte",
 		"show": "Anzeigen",
 		"showCursor": "Cursor anzeigen",

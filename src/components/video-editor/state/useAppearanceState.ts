@@ -108,6 +108,7 @@ export function useAppearanceState(preferences: EditorPreferences) {
 	);
 	const [cursorSway, setCursorSway] = useState(preferences.cursorSway);
 	const [borderRadius, setBorderRadius] = useState(preferences.borderRadius);
+	const [screenBorder, setScreenBorder] = useState(preferences.screenBorder);
 	const [padding, setPadding] = useState(preferences.padding);
 	const [cropRegion, setCropRegion] = useState<CropRegion>(DEFAULT_CROP_REGION);
 	const [webcam, setWebcam] = useState<WebcamOverlaySettings>(
@@ -192,6 +193,8 @@ export function useAppearanceState(preferences: EditorPreferences) {
 		setCursorSway,
 		borderRadius,
 		setBorderRadius,
+		screenBorder,
+		setScreenBorder,
 		padding,
 		setPadding,
 		cropRegion,

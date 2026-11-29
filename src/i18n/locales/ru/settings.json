@@ -27,6 +27,16 @@
 		"delete": "Удалить клип"
 	},
 	"effects": {
+		"screenBorder": "Рамка экрана",
+		"webcamBorder": "Рамка веб-камеры",
+		"borderColor": "Цвет рамки",
+		"borderThickness": "Толщина рамки",
+		"webcamImage": "Настройки изображения",
+		"resetWebcamImage": "Сбросить изображение",
+		"webcamBrightness": "Яркость",
+		"webcamContrast": "Контрастность",
+		"webcamSaturation": "Насыщенность",
+		"webcamSharpness": "Резкость",
 		"title": "Эффекты",
 		"show": "Показать",
 		"showCursor": "Показать курсор",

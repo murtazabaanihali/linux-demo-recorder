@@ -27,6 +27,16 @@
 		"delete": "删除片段"
 	},
 	"effects": {
+		"screenBorder": "屏幕边框",
+		"webcamBorder": "摄像头边框",
+		"borderColor": "边框颜色",
+		"borderThickness": "边框粗细",
+		"webcamImage": "图像调整",
+		"resetWebcamImage": "重置图像",
+		"webcamBrightness": "亮度",
+		"webcamContrast": "对比度",
+		"webcamSaturation": "饱和度",
+		"webcamSharpness": "锐度",
 		"title": "视频效果",
 		"show": "显示",
 		"showCursor": "显示光标",

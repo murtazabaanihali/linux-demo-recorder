@@ -27,6 +27,16 @@
 		"delete": "Clip verwijderen"
 	},
 	"effects": {
+		"screenBorder": "Schermrand",
+		"webcamBorder": "Webcamrand",
+		"borderColor": "Randkleur",
+		"borderThickness": "Randdikte",
+		"webcamImage": "Beeldinstellingen",
+		"resetWebcamImage": "Beeld herstellen",
+		"webcamBrightness": "Helderheid",
+		"webcamContrast": "Contrast",
+		"webcamSaturation": "Verzadiging",
+		"webcamSharpness": "Scherpte",
 		"title": "Video-effecten",
 		"show": "Tonen",
 		"showCursor": "Cursor tonen",

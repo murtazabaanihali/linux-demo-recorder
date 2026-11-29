@@ -1,6 +1,10 @@
 import { Application, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import { MotionBlurFilter } from "pixi-filters/motion-blur";
 import { ZoomBlurFilter } from "pixi-filters/zoom-blur";
+import {
+	type FrameBorderSettings,
+	hasWebcamImageAdjustments,
+} from "@/components/video-editor/frameAppearance";
 import type {
 	AnnotationRegion,
 	AutoCaptionSettings,
@@ -57,10 +61,16 @@ import {
 	getWebcamCropSourceRect,
 	getWebcamOverlayDimensionsPx,
 	getWebcamOverlayPosition,
+	getWebcamOverlayScale,
 	scaleWebcamOverlayPixels,
 } from "@/components/video-editor/webcamOverlay";
 import { getAssetPath, getExportableVideoUrl, getRenderableAssetUrl } from "@/lib/assetPath";
 import { getWebcamShadowFilter } from "@/lib/exporter/shadowProfile";
+import {
+	drawFrameBorderOnGraphics,
+	getFrameBorderPath,
+	getFrameBorderThickness,
+} from "@/lib/geometry/frameBorder";
 import { drawSquircleOnCanvas, drawSquircleOnGraphics } from "@/lib/geometry/squircle";
 import {
 	clampMediaTimeToDuration,
@@ -71,6 +81,7 @@ import {
 	initializePixiApplicationWithTimeout,
 } from "@/lib/pixiApplicationLifecycle";
 import { isVideoWallpaperSource } from "@/lib/wallpapers";
+import { WebcamFrameAdjuster } from "@/lib/webcamFrameAdjuster";
 import { renderAnnotations } from "./annotationRenderer";
 import { renderCaptions } from "./captionRenderer";
 import { ForwardFrameSource } from "./forwardFrameSource";
@@ -99,6 +110,7 @@ interface FrameRenderConfig {
 	zoomOutEasing?: ZoomTransitionEasing;
 	connectedZoomEasing?: ZoomTransitionEasing;
 	borderRadius?: number;
+	screenBorder?: FrameBorderSettings;
 	padding?: Padding | number;
 	cropRegion: CropRegion;
 	webcam?: WebcamOverlaySettings;
@@ -225,6 +237,8 @@ export class FrameRenderer {
 	private videoEffectsContainer: Container | null = null;
 	private videoContainer: Container | null = null;
 	private cursorContainer: Container | null = null;
+	private screenBorderGraphics: Graphics | null = null;
+	private webcamFrameAdjuster: WebcamFrameAdjuster | null = null;
 	private videoSprite: Sprite | null = null;
 	private videoTextureSource: VideoTextureSource | null = null;
 	private backgroundSprite: HTMLCanvasElement | null = null;
@@ -478,6 +492,10 @@ export class FrameRenderer {
 		this.maskGraphics = new Graphics();
 		this.videoEffectsContainer.addChild(this.maskGraphics);
 		this.videoContainer.mask = this.maskGraphics;
+		if (this.config.screenBorder?.enabled) {
+			this.screenBorderGraphics = new Graphics();
+			this.videoContainer.addChild(this.screenBorderGraphics);
+		}
 		if (this.cursorOverlay) {
 			this.cursorContainer.addChild(this.cursorOverlay.container);
 		}
@@ -1168,6 +1186,7 @@ export class FrameRenderer {
 		this.cleanupWebcamSource = webcamSource.revoke;
 
 		const video = document.createElement("video");
+		video.crossOrigin = "anonymous";
 		video.src = webcamSource.src;
 		video.muted = true;
 		video.preload = "auto";
@@ -1406,7 +1425,7 @@ export class FrameRenderer {
 			const texture = Texture.from(videoFrame as unknown as PixiTextureInput);
 			this.videoSprite = new Sprite(texture);
 			this.videoTextureSource = texture.source as unknown as VideoTextureSource;
-			this.videoContainer.addChild(this.videoSprite);
+			this.videoContainer.addChildAt(this.videoSprite, 0);
 			if (this.cursorOverlay && this.cursorContainer) {
 				this.cursorContainer.addChild(this.cursorOverlay.container);
 			}
@@ -1564,15 +1583,24 @@ export class FrameRenderer {
 			borderRadius,
 		);
 
-		this.maskGraphics.clear();
-		drawSquircleOnGraphics(this.maskGraphics, {
+		const screenFrame = {
 			x: layout.centerOffsetX,
 			y: layout.centerOffsetY,
 			width: layout.croppedDisplayWidth,
 			height: layout.croppedDisplayHeight,
 			radius: scaledBorderRadius,
-		});
+		};
+		this.maskGraphics.clear();
+		drawSquircleOnGraphics(this.maskGraphics, screenFrame);
 		this.maskGraphics.fill({ color: 0xffffff });
+		if (this.screenBorderGraphics) {
+			drawFrameBorderOnGraphics(
+				this.screenBorderGraphics,
+				screenFrame,
+				getFrameBorderThickness(this.config.screenBorder, width),
+				this.config.screenBorder?.color,
+			);
+		}
 
 		// Cache layout info
 		this.layoutCache = {
@@ -1840,6 +1868,12 @@ export class FrameRenderer {
 				: "videoHeight" in webcamFrameSource
 					? webcamFrameSource.videoHeight
 					: webcamFrameSource.height) || sourceWidth;
+		const settings = webcam.imageAdjustments;
+		let imageSource = webcamFrameSource;
+		if (hasWebcamImageAdjustments(settings)) {
+			this.webcamFrameAdjuster ??= new WebcamFrameAdjuster();
+			imageSource = this.webcamFrameAdjuster.render(webcamFrameSource, sourceWidth, sourceHeight, settings);
+		}
 		const margin = scaleWebcamOverlayPixels(webcam.margin ?? 24, width);
 		const widthPercent = webcam.width ?? webcam.size ?? 50;
 		const heightPercent = getCropMatchedWebcamHeightPercent(
@@ -1894,21 +1928,22 @@ export class FrameRenderer {
 		const drawX = (dimensions.width - drawWidth) / 2;
 		const drawY = (dimensions.height - drawHeight) / 2;
 
-		bubbleCtx.save();
-		drawSquircleOnCanvas(bubbleCtx, {
+		const webcamFrame = {
 			x: 0,
 			y: 0,
 			width: dimensions.width,
 			height: dimensions.height,
 			radius,
-		});
+		};
+		bubbleCtx.save();
+		drawSquircleOnCanvas(bubbleCtx, webcamFrame);
 		bubbleCtx.clip();
 		if (webcam.mirror) {
 			bubbleCtx.save();
 			bubbleCtx.translate(dimensions.width, 0);
 			bubbleCtx.scale(-1, 1);
 			bubbleCtx.drawImage(
-				webcamFrameSource,
+				imageSource,
 				sx,
 				sy,
 				sw,
@@ -1921,7 +1956,7 @@ export class FrameRenderer {
 			bubbleCtx.restore();
 		} else {
 			bubbleCtx.drawImage(
-				webcamFrameSource,
+				imageSource,
 				sx,
 				sy,
 				sw,
@@ -1933,6 +1968,15 @@ export class FrameRenderer {
 			);
 		}
 		bubbleCtx.restore();
+		const thickness = getFrameBorderThickness(
+			webcam.border,
+			width,
+			getWebcamOverlayScale(this.animationState.appliedScale, webcam.reactToZoom ?? true),
+		);
+		if (webcam.border && thickness > 0) {
+			bubbleCtx.fillStyle = webcam.border.color;
+			bubbleCtx.fill(new Path2D(getFrameBorderPath(webcamFrame, thickness)), "evenodd");
+		}
 
 		if ((webcam.shadow ?? 0) > 0) {
 			const shadowSize = Math.min(dimensions.width, dimensions.height);
@@ -1981,6 +2025,9 @@ export class FrameRenderer {
 		this.videoEffectsContainer = null;
 		this.videoContainer = null;
 		this.maskGraphics = null;
+		this.screenBorderGraphics = null;
+		this.webcamFrameAdjuster?.destroy();
+		this.webcamFrameAdjuster = null;
 		this.zoomBlurFilter = null;
 		this.motionBlurFilter = null;
 		if (this.cursorOverlay) {

@@ -1,3 +1,4 @@
+import type { FrameBorderSettings } from "@/components/video-editor/frameAppearance";
 import { requiresClipTimelineRendering } from "./clipTimeline";
 import type {
 	AnnotationRegion,
@@ -65,6 +66,7 @@ interface VideoExporterConfig extends ExportConfig {
 	zoomOutEasing?: ZoomTransitionEasing;
 	connectedZoomEasing?: ZoomTransitionEasing;
 	borderRadius?: number;
+	screenBorder?: FrameBorderSettings;
 	padding?: Padding | number;
 	videoPadding?: number;
 	cropRegion: CropRegion;
@@ -235,6 +237,7 @@ export class VideoExporter {
 				zoomOutEasing: this.config.zoomOutEasing,
 				connectedZoomEasing: this.config.connectedZoomEasing,
 				borderRadius: this.config.borderRadius,
+				screenBorder: this.config.screenBorder,
 				padding: this.config.padding,
 				cropRegion: this.config.cropRegion,
 				webcam: this.config.webcam,

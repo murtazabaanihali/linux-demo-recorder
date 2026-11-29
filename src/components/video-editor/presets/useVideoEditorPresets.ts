@@ -62,6 +62,7 @@ export function useVideoEditorPresets({
 			cursorClickBounceDuration: appearance.cursorClickBounceDuration,
 			cursorSway: appearance.cursorSway,
 			borderRadius: appearance.borderRadius,
+			screenBorder: appearance.screenBorder,
 			borderRadiusUnit: "percent",
 			padding: { ...appearance.padding },
 			cropRegion: { ...appearance.cropRegion },
@@ -110,6 +111,7 @@ export function useVideoEditorPresets({
 			appearance.setCursorClickBounceDuration(snapshot.cursorClickBounceDuration);
 			appearance.setCursorSway(snapshot.cursorSway);
 			appearance.setBorderRadius(snapshot.borderRadius);
+			appearance.setScreenBorder(snapshot.screenBorder);
 			appearance.setPadding({ ...snapshot.padding });
 			appearance.setCropRegion({ ...snapshot.cropRegion });
 			appearance.setWebcam((current) => ({

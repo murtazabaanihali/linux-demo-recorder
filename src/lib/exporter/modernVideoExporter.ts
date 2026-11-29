@@ -77,6 +77,7 @@ import {
 	type SupportedMp4EncoderPath,
 } from "./mp4Support";
 import { VideoMuxer } from "./muxer";
+import type { FrameBorderSettings } from "@/components/video-editor/frameAppearance";
 import { roundNativeStaticLayoutContentSize } from "./nativeStaticLayoutGeometry";
 import { buildNativeStaticLayoutCursorTelemetry } from "./nativeStaticLayoutTelemetry";
 import { getWebcamShadowStrength } from "./shadowProfile";
@@ -115,6 +116,7 @@ interface VideoExporterConfig extends ExportConfig {
 	zoomOutEasing?: ZoomTransitionEasing;
 	connectedZoomEasing?: ZoomTransitionEasing;
 	borderRadius?: number;
+	screenBorder?: FrameBorderSettings;
 	padding?: Padding | number;
 	videoPadding?: Padding | number;
 	cropRegion: CropRegion;
@@ -624,6 +626,7 @@ export class ModernVideoExporter {
 					zoomOutEasing: this.config.zoomOutEasing,
 					connectedZoomEasing: this.config.connectedZoomEasing,
 					borderRadius: this.config.borderRadius,
+					screenBorder: this.config.screenBorder,
 					padding: this.config.padding,
 					cropRegion: this.config.cropRegion,
 					webcam: this.config.webcam,
@@ -1752,6 +1755,9 @@ export class ModernVideoExporter {
 		}
 		if ((this.config.autoCaptions ?? []).length > 0) {
 			reasons.push("unsupported-caption-overlay");
+		}
+		if (this.config.screenBorder?.enabled) {
+			reasons.push("unsupported-screen-border");
 		}
 		if (this.config.webcam?.enabled) {
 			// Native GPU compositors use a different corner and shadow model.

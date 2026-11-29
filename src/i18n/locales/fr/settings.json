@@ -27,6 +27,16 @@
 		"delete": "Supprimer le clip"
 	},
 	"effects": {
+		"screenBorder": "Bordure de l’écran",
+		"webcamBorder": "Bordure de la webcam",
+		"borderColor": "Couleur de la bordure",
+		"borderThickness": "Épaisseur de la bordure",
+		"webcamImage": "Réglages de l’image",
+		"resetWebcamImage": "Réinitialiser l’image",
+		"webcamBrightness": "Luminosité",
+		"webcamContrast": "Contraste",
+		"webcamSaturation": "Saturation",
+		"webcamSharpness": "Netteté",
 		"title": "Effets vidéo",
 		"show": "Afficher",
 		"showCursor": "Afficher le curseur",

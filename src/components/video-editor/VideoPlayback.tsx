@@ -13,6 +13,7 @@ import {
 } from "react";
 import { getAssetPath, getRenderableAssetUrl, getRenderableVideoUrl } from "@/lib/assetPath";
 import { getWebcamShadowFilter } from "@/lib/exporter/shadowProfile";
+import { getFrameBorderPath, getFrameBorderThickness } from "@/lib/geometry/frameBorder";
 import { getSquircleSvgPath } from "@/lib/geometry/squircle";
 import {
 	clampMediaTimeToDuration,
@@ -88,6 +89,7 @@ import {
 	type ZoomTransitionEasing,
 } from "./types";
 import { isAnnotationActiveAtTime } from "./videoPlayback/annotationVisibility";
+import type { FrameBorderSettings } from "./frameAppearance";
 import { createClipPlayback, findPreviewClipAtTimelineTime } from "./videoPlayback/clipPlayback";
 import { DEFAULT_FOCUS } from "./videoPlayback/constants";
 import {
@@ -113,6 +115,7 @@ import { updateOverlayIndicator } from "./videoPlayback/overlayUtils";
 import { supportsPreviewPlaybackRate } from "./videoPlayback/playbackRate";
 import { getFrameMotionSample } from "./videoPlayback/frameMotionSample";
 import { PreviewVideoSource } from "./videoPlayback/previewVideoSource";
+import { useAdjustedWebcamPreview } from "./videoPlayback/useAdjustedWebcamPreview";
 import { usePreviewVideoReady } from "./videoPlayback/usePreviewVideoReady";
 import { getSceneEffectMetrics } from "./videoPlayback/sceneEffects";
 import {
@@ -138,6 +141,7 @@ import {
 	getWebcamCropSourceRect,
 	getWebcamOverlayDimensionsPx,
 	getWebcamOverlayPosition,
+	getWebcamOverlayScale,
 	scaleWebcamOverlayPixels,
 } from "./webcamOverlay";
 
@@ -246,6 +250,7 @@ interface VideoPlaybackProps {
 	zoomOutEasing?: ZoomTransitionEasing;
 	connectedZoomEasing?: ZoomTransitionEasing;
 	borderRadius?: number;
+	screenBorder?: FrameBorderSettings;
 	padding?: Padding | number;
 	cropRegion?: import("./types").CropRegion;
 	webcam?: WebcamOverlaySettings;
@@ -332,6 +337,7 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 			zoomOutEasing = DEFAULT_ZOOM_OUT_EASING,
 			connectedZoomEasing = DEFAULT_CONNECTED_ZOOM_EASING,
 			borderRadius = 0,
+			screenBorder,
 			padding = DEFAULT_PADDING,
 			cropRegion,
 			webcam,
@@ -415,6 +421,9 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 		const webcamVideoRef = useRef<HTMLVideoElement | null>(null);
 		const webcamBubbleRef = useRef<HTMLDivElement | null>(null);
 		const webcamBubbleInnerRef = useRef<HTMLDivElement | null>(null);
+		const webcamCropContentRef = useRef<HTMLDivElement | null>(null);
+		const webcamBorderPathRef = useRef<SVGPathElement | null>(null);
+		const adjustedWebcamHostRef = useRef<HTMLDivElement | null>(null);
 		const [webcamVideoDimensions, setWebcamVideoDimensions] = useState<{
 			width: number;
 			height: number;
@@ -468,6 +477,7 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 		}>({ x: 0, y: 0, width: 0, height: 0 });
 		const cropBoundsRef = useRef({ startX: 0, endX: 0, startY: 0, endY: 0 });
 		const maskGraphicsRef = useRef<Graphics | null>(null);
+		const screenBorderGraphicsRef = useRef<Graphics | null>(null);
 		const isPlayingRef = useRef(isPlaying);
 		const suspendRenderingRef = useRef(suspendRendering);
 		const isSeekingRef = useRef(false);
@@ -795,6 +805,8 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 		const webcamShadow = webcam?.shadow ?? DEFAULT_WEBCAM_SHADOW;
 		const webcamTimeOffsetMs = webcam?.timeOffsetMs;
 		const webcamCropRegion = webcam?.cropRegion;
+		const webcamBorder = webcam?.border;
+		const webcamVisibleRanges = webcam?.visibleRanges;
 		const webcamMirror = webcam?.mirror ?? false;
 		const webcamHeight = getCropMatchedWebcamHeightPercent(
 			webcamWidth,
@@ -803,33 +815,12 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 			webcamVideoDimensions?.height,
 			webcamCropRegion,
 		);
-		const webcamCropPreviewContentStyle = useMemo<React.CSSProperties>(() => {
-			if (!webcamVideoDimensions) {
-				return { opacity: 0 };
-			}
-
-			const { sx, sy, sw, sh } = getWebcamCropSourceRect(
-				webcamCropRegion,
-				webcamVideoDimensions.width,
-				webcamVideoDimensions.height,
-			);
-			const targetAspect = Math.max(0.01, webcamWidth) / Math.max(0.01, webcamHeight);
-			const coverScale = Math.max(targetAspect / sw, 1 / sh);
-			const drawWidth = webcamVideoDimensions.width * coverScale;
-			const drawHeight = webcamVideoDimensions.height * coverScale;
-			const drawX = (targetAspect - sw * coverScale) / 2 - sx * coverScale;
-			const drawY = (1 - sh * coverScale) / 2 - sy * coverScale;
-
-			return {
-				left: `${(drawX / targetAspect) * 100}%`,
-				top: `${drawY * 100}%`,
-				width: `${(drawWidth / targetAspect) * 100}%`,
-				height: `${drawHeight * 100}%`,
-				maxWidth: "none",
-				willChange: "left, top, width, height",
-			};
-		}, [webcamCropRegion, webcamHeight, webcamVideoDimensions, webcamWidth]);
-
+		useAdjustedWebcamPreview({
+			videoRef: webcamVideoRef,
+			hostRef: adjustedWebcamHostRef,
+			ready: pixiReady && videoReady && webcamEnabled && webcamMediaSynchronized && !isGap,
+			settings: webcam?.imageAdjustments,
+		});
 		const applyWebcamBubbleLayout = useCallback(
 			(zoomScale: number) => {
 				const bubble = webcamBubbleRef.current;
@@ -841,7 +832,7 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 					!overlay ||
 					!webcamEnabled ||
 					!webcamVideoPath ||
-					!isWebcamVisibleAtSourceTime(webcam, currentTimeRef.current / 1000)
+					!isWebcamVisibleAtSourceTime({ visibleRanges: webcamVisibleRanges }, currentTimeRef.current / 1000)
 				) {
 					if (bubble) {
 						bubble.style.display = "none";
@@ -882,13 +873,37 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 				bubble.style.width = `${scaledDimensions.width}px`;
 				bubble.style.height = `${scaledDimensions.height}px`;
 				bubble.style.aspectRatio = `${scaledDimensions.width} / ${scaledDimensions.height}`;
-				const squirclePath = getSquircleSvgPath({
+				const webcamFrame = {
 					x: 0,
 					y: 0,
 					width: scaledDimensions.width,
 					height: scaledDimensions.height,
 					radius: scaledRadius,
-				});
+				};
+				const squirclePath = getSquircleSvgPath(webcamFrame);
+				const borderPath = webcamBorderPathRef.current;
+				if (borderPath) {
+					const thickness = getFrameBorderThickness(
+						webcamBorder,
+						overlay.clientWidth,
+						getWebcamOverlayScale(zoomScale, webcamReactToZoom),
+					);
+					borderPath.setAttribute("d", getFrameBorderPath(webcamFrame, thickness));
+				}
+				const cropContent = webcamCropContentRef.current;
+				if (cropContent && webcamVideoDimensions) {
+					const { sx, sy, sw, sh } = getWebcamCropSourceRect(
+						webcamCropRegion,
+						webcamVideoDimensions.width,
+						webcamVideoDimensions.height,
+					);
+					const { width, height } = scaledDimensions;
+					const coverScale = Math.max(width / sw, height / sh);
+					cropContent.style.left = `${(width - sw * coverScale) / 2 - sx * coverScale}px`;
+					cropContent.style.top = `${(height - sh * coverScale) / 2 - sy * coverScale}px`;
+					cropContent.style.width = `${webcamVideoDimensions.width * coverScale}px`;
+					cropContent.style.height = `${webcamVideoDimensions.height * coverScale}px`;
+				}
 				const shadowSize = Math.min(scaledDimensions.width, scaledDimensions.height);
 				bubble.style.filter = getWebcamShadowFilter(shadowSize, webcamShadow);
 				bubble.style.borderRadius = "0px";
@@ -901,9 +916,12 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 				bubbleInner.style.setProperty("-webkit-clip-path", `path('${squirclePath}')`);
 			},
 			[
+				webcamBorder,
 				webcamCorner,
+				webcamCropRegion,
+				webcamVideoDimensions,
+				webcamVisibleRanges,
 				webcamRoundness,
-				webcam,
 				webcamEnabled,
 				webcamMargin,
 				webcamPositionPreset,
@@ -1008,6 +1026,8 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 				app,
 				videoSprite,
 				maskGraphics,
+				screenBorderGraphics: screenBorderGraphicsRef.current,
+				screenBorder,
 				videoElement,
 				cropRegion,
 				lockedVideoDimensions: lockedVideoDimensionsRef.current,
@@ -1068,6 +1088,7 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 			updateOverlayForRegion,
 			cropRegion,
 			borderRadius,
+			screenBorder,
 			padding,
 			applyWebcamBubbleLayout,
 			syncPreviewMotionBlurQuality,
@@ -1893,7 +1914,9 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 			videoSpriteRef.current = videoSprite;
 
 			const maskGraphics = new Graphics();
-			videoContainer.addChild(videoSprite);
+			const screenBorderGraphics = new Graphics();
+			screenBorderGraphicsRef.current = screenBorderGraphics;
+			videoContainer.addChild(videoSprite, screenBorderGraphics);
 			cameraContainer.addChild(maskGraphics);
 			videoEffectsContainer.mask = maskGraphics;
 			maskGraphicsRef.current = maskGraphics;
@@ -1955,7 +1978,9 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 				videoContainer.mask = null;
 				destroyPixiContainer(videoSprite);
 				destroyPixiContainer(maskGraphics);
+				destroyPixiContainer(screenBorderGraphics);
 				maskGraphicsRef.current = null;
+				screenBorderGraphicsRef.current = null;
 				if (!videoTexture.destroyed) videoTexture.destroy(false);
 				previewVideoSourceRef.current.suspend();
 
@@ -2520,11 +2545,12 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 										}}
 									>
 										<div
-											className="pointer-events-none absolute"
-											style={webcamCropPreviewContentStyle}
+											ref={webcamCropContentRef}
+											className="pointer-events-none absolute max-w-none"
 										>
 											<video
 												ref={webcamVideoRef}
+												crossOrigin="anonymous"
 												src={webcamVideoPath}
 												className="pointer-events-none absolute inset-0 block h-full w-full object-fill"
 												muted
@@ -2536,9 +2562,23 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 												onCanPlay={handleWebcamMediaReady}
 												onSeeked={handleWebcamMediaReady}
 											/>
+											<div ref={adjustedWebcamHostRef} className="absolute inset-0" />
 										</div>
 									</div>
 								</div>
+								{webcam.border?.enabled ? (
+									<svg
+										aria-hidden="true"
+										className="absolute inset-0 h-full w-full"
+										style={{ opacity: webcamMediaSynchronized ? 1 : 0 }}
+									>
+										<path
+											ref={webcamBorderPathRef}
+											fill={webcam.border.color}
+											fillRule="evenodd"
+										/>
+									</svg>
+								) : null}
 							</div>
 						) : null}
 						{!isGap && activeCaptionLayout && autoCaptionSettings ? (

@@ -101,11 +101,14 @@ export function getWebcamOverlaySizePx({
 	const minDimension = Math.min(containerWidth, containerHeight);
 	const clampedSizePercent = clamp(sizePercent, 10, 100);
 	const safeMargin = Math.max(0, margin);
-	const maxSize = Math.max(MIN_WEBCAM_OVERLAY_SIZE_PX, minDimension - safeMargin * 2);
+	// Keep the minimum footprint proportional between the editor and export.
+	const minSize =
+		MIN_WEBCAM_OVERLAY_SIZE_PX * (minDimension / WEBCAM_REFERENCE_VIEWPORT_HEIGHT);
+	const maxSize = Math.max(minSize, minDimension - safeMargin * 2);
 	const scaledSize =
 		minDimension * (clampedSizePercent / 100) * getWebcamOverlayScale(zoomScale, reactToZoom);
 
-	return Math.min(maxSize, Math.max(MIN_WEBCAM_OVERLAY_SIZE_PX, scaledSize));
+	return Math.min(maxSize, Math.max(minSize, scaledSize));
 }
 
 export function getWebcamOverlayDimensionsPx({

@@ -48,6 +48,20 @@ describe("normalizeWebcamCropRegion", () => {
 });
 
 describe("getWebcamOverlayDimensionsPx", () => {
+	it("keeps a zoomed webcam at the same minimum relative size in preview and export", () => {
+		const getDimensions = (scale: number) =>
+			getWebcamOverlayDimensionsPx({
+				containerWidth: 1920 * scale,
+				containerHeight: 1080 * scale,
+				widthPercent: 10,
+				heightPercent: 10,
+				margin: 24 * scale,
+				zoomScale: 5,
+				reactToZoom: true,
+			});
+		expect(getDimensions(1)).toEqual({ width: 56, height: 56 });
+		expect(getDimensions(0.5)).toEqual({ width: 28, height: 28 });
+	});
 	it("resolves independent width and height percentages", () => {
 		expect(
 			getWebcamOverlayDimensionsPx({

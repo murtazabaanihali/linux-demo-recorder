@@ -165,6 +165,7 @@ export function useProjectLifecycle(input: Input) {
 		appearance.setCursorClickBounceDuration(editor.cursorClickBounceDuration);
 		appearance.setCursorSway(editor.cursorSway);
 		appearance.setBorderRadius(editor.borderRadius);
+		appearance.setScreenBorder(editor.screenBorder);
 		appearance.setPadding(editor.padding);
 		appearance.setCropRegion(editor.cropRegion);
 		appearance.setWebcam(editor.webcam);

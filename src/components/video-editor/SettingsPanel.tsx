@@ -40,6 +40,8 @@ import {
 	getMatchingCursorMotionPresetId,
 } from "./cursorMotionPresets";
 import { loadEditorPreferences, saveEditorPreferences } from "./editorPreferences";
+import type { FrameBorderSettings } from "./frameAppearance";
+import { FrameBorderControls, WebcamImageControls } from "./FrameAppearanceControls";
 import { getDefaultBorderRadiusPercent } from "./projectPersistence";
 import { SliderControl } from "./SliderControl";
 import { WallpaperGrid } from "./WallpaperGrid";
@@ -510,6 +512,8 @@ interface SettingsPanelProps {
 	cursorSway?: number;
 	onCursorSwayChange?: (amount: number) => void;
 	borderRadius?: number;
+	screenBorder?: FrameBorderSettings;
+	onScreenBorderChange?: (value: FrameBorderSettings) => void;
 	onBorderRadiusChange?: (radius: number) => void;
 	webcam?: WebcamOverlaySettings;
 	webcamPreviewSrc?: string | null;
@@ -954,6 +958,8 @@ export function SettingsPanel({
 	cursorSway = DEFAULT_CURSOR_SWAY,
 	onCursorSwayChange,
 	borderRadius = getDefaultBorderRadiusPercent(),
+	screenBorder,
+	onScreenBorderChange,
 	onBorderRadiusChange,
 	webcam,
 	webcamPreviewSrc = null,
@@ -1491,6 +1497,7 @@ export function SettingsPanel({
 	const resetFrameSection = () => {
 		onShadowChange?.(initialEditorPreferences.shadowIntensity);
 		onBorderRadiusChange?.(initialEditorPreferences.borderRadius);
+		onScreenBorderChange?.(initialEditorPreferences.screenBorder);
 		onAspectRatioChange?.(initialEditorPreferences.aspectRatio);
 		onPaddingChange?.({ ...initialEditorPreferences.padding });
 		removeBackgroundStateRef.current = null;
@@ -1848,6 +1855,13 @@ export function SettingsPanel({
 					onChange={(v) => onBorderRadiusChange?.(v)}
 					formatValue={(v) => `${v}%`}
 				/>
+				{onScreenBorderChange && (
+					<FrameBorderControls
+						target="screen"
+						value={screenBorder}
+						onChange={onScreenBorderChange}
+					/>
+				)}
 				<div className="flex flex-col gap-3 pt-0.5">
 					{advanced && (
 						<div className="flex items-center justify-between gap-3">
@@ -3225,6 +3239,15 @@ export function SettingsPanel({
 									formatValue={(v) => `${Math.round(v * 100)}%`}
 								/>
 							)}
+							<FrameBorderControls
+								target="webcam"
+								value={webcam?.border}
+								onChange={(border) => updateWebcam({ border })}
+							/>
+							<WebcamImageControls
+								value={webcam?.imageAdjustments}
+								onChange={(imageAdjustments) => updateWebcam({ imageAdjustments })}
+							/>
 							<div className="py-2">
 								<div className="flex flex-col gap-4">
 									<div className="min-w-0">

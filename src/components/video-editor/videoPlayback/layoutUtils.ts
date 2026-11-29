@@ -1,5 +1,7 @@
 import { Application, Graphics, Sprite } from "pixi.js";
+import { drawFrameBorderOnGraphics, getFrameBorderThickness } from "@/lib/geometry/frameBorder";
 import { drawSquircleOnGraphics } from "@/lib/geometry/squircle";
+import type { FrameBorderSettings } from "../frameAppearance";
 import { ADVANCED_VERTICAL_PADDING_MAX, type CropRegion, type Padding } from "../types";
 
 export const PADDING_SCALE_FACTOR = 0.2;
@@ -149,6 +151,8 @@ interface LayoutParams {
 	app: Application;
 	videoSprite: Sprite;
 	maskGraphics: Graphics;
+	screenBorderGraphics?: Graphics | null;
+	screenBorder?: FrameBorderSettings;
 	videoElement: HTMLVideoElement;
 	cropRegion?: CropRegion;
 	lockedVideoDimensions?: { width: number; height: number } | null;
@@ -179,6 +183,8 @@ export function layoutVideoContent(params: LayoutParams): LayoutResult | null {
 		app,
 		videoSprite,
 		maskGraphics,
+		screenBorderGraphics,
+		screenBorder,
 		videoElement,
 		cropRegion,
 		lockedVideoDimensions,
@@ -219,8 +225,7 @@ export function layoutVideoContent(params: LayoutParams): LayoutResult | null {
 	videoSprite.scale.set(layout.scale);
 	videoSprite.position.set(layout.spriteX, layout.spriteY);
 
-	maskGraphics.clear();
-	drawSquircleOnGraphics(maskGraphics, {
+	const screenFrame = {
 		x: layout.centerOffsetX,
 		y: layout.centerOffsetY,
 		width: layout.croppedDisplayWidth,
@@ -230,8 +235,18 @@ export function layoutVideoContent(params: LayoutParams): LayoutResult | null {
 			layout.croppedDisplayHeight,
 			borderRadius,
 		),
-	});
+	};
+	maskGraphics.clear();
+	drawSquircleOnGraphics(maskGraphics, screenFrame);
 	maskGraphics.fill({ color: 0xffffff });
+	if (screenBorderGraphics) {
+		drawFrameBorderOnGraphics(
+			screenBorderGraphics,
+			screenFrame,
+			getFrameBorderThickness(screenBorder, width),
+			screenBorder?.color,
+		);
+	}
 
 	return {
 		stageSize: { width, height },

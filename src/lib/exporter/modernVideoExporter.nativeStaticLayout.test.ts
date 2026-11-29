@@ -406,6 +406,7 @@ describe("ModernVideoExporter native static-layout eligibility", () => {
 			annotationRegions: [{ id: "annotation-1", startMs: 0, endMs: 1_000 }],
 			autoCaptions: [{ id: "caption-1", text: "hello", startMs: 0, endMs: 1_000 }],
 			webcam: { enabled: true },
+			screenBorder: { enabled: true, color: "#ff00ff", thickness: 12 },
 			cropRegion: { x: 0.1, y: 0, width: 0.9, height: 1 },
 		});
 
@@ -423,6 +424,7 @@ describe("ModernVideoExporter native static-layout eligibility", () => {
 			"unsupported-background-video",
 			"unsupported-annotation-overlay",
 			"unsupported-caption-overlay",
+			"unsupported-screen-border",
 			"native-webcam-style-mismatch",
 			"unsupported-webcam-source",
 		]);
