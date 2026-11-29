@@ -3,7 +3,7 @@ import { toast } from "@/components/ui/toast";
 import { getMp4ExportBitrate } from "@/lib/exporter/exportBitrate";
 import { DEFAULT_MP4_CODEC } from "@/lib/exporter/mp4Support";
 import type { ExportSettings } from "@/lib/exporter/types";
-import { calculateMp4ExportDimensions, capMp4ShareDimensions } from "../exportDimensions";
+import { calculateMp4ExportDimensions } from "../exportDimensions";
 import { resolveMp4ExportRouting } from "../mp4ExportRouting";
 import { resolveMp4ExportSettings } from "../mp4ExportSettings";
 import { createSmokeExportProgressSampler } from "../smokeExportProgress";
@@ -11,7 +11,6 @@ import { buildExportRenderOptions } from "./buildExportRenderOptions";
 import {
 	type PendingExportSave,
 	saveExportBlob,
-	streamExportBlobToTempFile,
 	writeSmokeExportReport,
 } from "./exportPersistence";
 import {
@@ -26,10 +25,7 @@ export function useExportRunner(input: ExportRunnerInput) {
 	const showExportSuccessToast = useExportSuccessToast();
 
 	const handleExport = useCallback(
-		async (
-			settings: ExportSettings,
-			options?: { destination?: "download" | "share" },
-		): Promise<string | undefined> => {
+		async (settings: ExportSettings): Promise<void> => {
 			const {
 				videoPath,
 				videoPlaybackRef,
@@ -167,12 +163,6 @@ export function useExportRunner(input: ExportRunnerInput) {
 					if (result.success && result.blob) {
 						const timestamp = Date.now();
 						const fileName = `export-${timestamp}.gif`;
-						if (options?.destination === "share") {
-							const tempPath = await streamExportBlobToTempFile(result.blob, "gif");
-							if (!tempPath)
-								throw new Error("Could not prepare the GIF for sharing.");
-							return tempPath;
-						}
 						markExportAsSaving();
 
 						const { saveResult, pendingSave } = await saveExportBlob(
@@ -254,25 +244,15 @@ export function useExportRunner(input: ExportRunnerInput) {
 						experimentalNvidiaCudaExport,
 						nvidiaCudaExportAvailable,
 					});
-					const supportedSourceDimensions = await ensureSupportedMp4SourceDimensions(
-						selectedMp4FrameRate,
-						{
-							capTo1080p: options?.destination === "share",
-						},
-					);
+					const supportedSourceDimensions =
+						await ensureSupportedMp4SourceDimensions(selectedMp4FrameRate);
 					if (exportWasCancelled()) return;
-					const requestedDimensions = calculateMp4ExportDimensions(
-						supportedSourceDimensions.width,
-						supportedSourceDimensions.height,
-						quality,
-					);
 					const { width: exportWidth, height: exportHeight } =
-						options?.destination === "share"
-							? capMp4ShareDimensions(
-									requestedDimensions.width,
-									requestedDimensions.height,
-								)
-							: requestedDimensions;
+						calculateMp4ExportDimensions(
+							supportedSourceDimensions.width,
+							supportedSourceDimensions.height,
+							quality,
+						);
 					const bitrate = getMp4ExportBitrate({
 						width: exportWidth,
 						height: exportHeight,
@@ -347,17 +327,6 @@ export function useExportRunner(input: ExportRunnerInput) {
 					if (result.success && (result.blob || result.tempFilePath)) {
 						const timestamp = Date.now();
 						const fileName = `export-${timestamp}.mp4`;
-						if (options?.destination === "share") {
-							if (result.tempFilePath) return result.tempFilePath;
-							if (result.blob) {
-								const tempPath = await streamExportBlobToTempFile(
-									result.blob,
-									"mp4",
-								);
-								if (tempPath) return tempPath;
-							}
-							throw new Error("Could not prepare the video for sharing.");
-						}
 						const sidecarForThisExport =
 							settings.includeCaptionSidecar && captionSidecarPayload
 								? captionSidecarPayload
@@ -519,7 +488,7 @@ export function useExportRunner(input: ExportRunnerInput) {
 						}
 						setExportError(result.error || "Export failed");
 						showExportErrorToast(result.error || "Export failed");
-						keepExportDialogOpen = options?.destination !== "share";
+						keepExportDialogOpen = true;
 						if (smokeExportConfig.enabled) {
 							window.close();
 							return;
@@ -550,7 +519,7 @@ export function useExportRunner(input: ExportRunnerInput) {
 				}
 				setExportError(errorMessage);
 				showExportErrorToast(`Export failed: ${errorMessage}`);
-				keepExportDialogOpen = options?.destination !== "share";
+				keepExportDialogOpen = true;
 				if (smokeExportConfig.enabled) {
 					window.close();
 				}
@@ -563,8 +532,7 @@ export function useExportRunner(input: ExportRunnerInput) {
 				} else if (!exportWasCancelled()) {
 					setIsExporting(false);
 					exporterRef.current = null;
-					if (options?.destination !== "share")
-						setShowExportDropdown(keepExportDialogOpen);
+					setShowExportDropdown(keepExportDialogOpen);
 					remountPreview();
 				}
 			}

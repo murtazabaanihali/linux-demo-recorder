@@ -23,7 +23,6 @@ export function useExportSettings(
 	const [includeCaptionSidecar, setIncludeCaptionSidecar] = useState(
 		preferences.includeCaptionSidecar,
 	);
-	const [publishDestination, setPublishDestination] = useState(preferences.publishDestination);
 	const [exportQuality, setExportQuality] = useState<ExportQuality>(preferences.exportQuality);
 	const [exportEncodingMode, setExportEncodingMode] = useState<ExportEncodingMode>(
 		preferences.exportEncodingMode,
@@ -43,7 +42,6 @@ export function useExportSettings(
 	const [gifSizePreset, setGifSizePreset] = useState<GifSizePreset>(preferences.gifSizePreset);
 	useEffect(() => {
 		saveEditorPreferences({
-			publishDestination,
 			includeCaptionSidecar,
 			exportQuality,
 			exportEncodingMode,
@@ -56,7 +54,6 @@ export function useExportSettings(
 			gifSizePreset,
 		});
 	}, [
-		publishDestination,
 		includeCaptionSidecar,
 		exportQuality,
 		exportEncodingMode,
@@ -85,8 +82,6 @@ export function useExportSettings(
 	);
 
 	return {
-		publishDestination,
-		setPublishDestination,
 		includeCaptionSidecar,
 		setIncludeCaptionSidecar,
 		exportQuality,

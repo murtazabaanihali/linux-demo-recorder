@@ -21,27 +21,6 @@
 		"reopenSaveDialog": "Abrir de nuevo el diálogo de guardado",
 		"savedSuccess": "¡{{format}} guardado exitosamente!"
 	},
-	"addFont": {
-		"title": "Agregar fuente de Google",
-		"heading": "Agregar fuente de Google",
-		"description": "Agrega una fuente personalizada de Google Fonts para usar en tus anotaciones.",
-		"urlLabel": "URL de importación de Google Fonts",
-		"urlPlaceholder": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-		"urlHelp": "Obtén esto de Google Fonts: Selecciona una fuente → Haz clic en \"Obtener fuente\" → Copia la URL de @import",
-		"nameLabel": "Nombre para mostrar",
-		"namePlaceholder": "Mi fuente personalizada",
-		"nameHelp": "Así aparecerá la fuente en el selector de fuentes",
-		"adding": "Agregando...",
-		"addFont": "Agregar fuente",
-		"enterUrl": "Por favor ingresa una URL de importación de Google Fonts",
-		"invalidUrl": "Por favor ingresa una URL válida de Google Fonts",
-		"enterName": "Por favor ingresa un nombre de fuente",
-		"extractFailed": "No se pudo extraer el nombre de la familia de fuentes de la URL",
-		"addSuccess": "Fuente \"{{name}}\" agregada exitosamente",
-		"addFailed": "Error al agregar la fuente",
-		"loadTimeout": "La fuente tardó demasiado en cargar. Por favor verifica la URL e inténtalo de nuevo.",
-		"loadFailed": "No se pudo cargar la fuente. Por favor verifica que la URL de Google Fonts sea correcta."
-	},
 	"shortcutsConfig": {
 		"title": "Atajos de teclado",
 		"configurable": "Configurable",

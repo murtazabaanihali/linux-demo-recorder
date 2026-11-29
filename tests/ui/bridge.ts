@@ -1,11 +1,5 @@
 import type { Page } from "@playwright/test";
-import { installSupabaseAuth } from "./auth";
-export async function installDesktopBridge(
-	page: Page,
-	videoFixture = "preview.mp4",
-	auth = { signedIn: true },
-) {
-	await installSupabaseAuth(page, auth);
+export async function installDesktopBridge(page: Page, videoFixture = "preview.mp4") {
 	await page.addInitScript((videoFixture) => {
 		const success = async () => ({ success: true });
 		const subscribe = () => () => undefined;
@@ -17,8 +11,7 @@ export async function installDesktopBridge(
 		};
 		Object.assign(window, {
 			electronAPI: {
-				getAppSetting: (key: string) =>
-					key === "recordly.onboarding.v1.seen" ? true : null,
+				getAppSetting: () => null,
 				finishRecordingStartup: async () => undefined,
 				showProjectDashboard: async () => {
 					document.documentElement.dataset.dashboardOpened = "true";
@@ -37,17 +30,8 @@ export async function installDesktopBridge(
 				getRecordingThumbnail: async () => ({ success: false, error: "Unavailable" }),
 				setAppSetting: () => true,
 				getExperimentalUpdatesEnabled: async () => false,
-				showRecordingPermissions: async () => {
-					document.documentElement.dataset.permissionsOpened = "true";
-				},
-				onRecordingPermissionsRequested: subscribe,
 				openScreenRecordingPreferences: success,
 				openAccessibilityPreferences: success,
-				requestAccessibilityPermission: async () => ({
-					success: true,
-					trusted: false,
-					prompted: true,
-				}),
 				getScreenRecordingPermissionStatus: async () => ({
 					success: true,
 					status: "granted",
@@ -64,7 +48,6 @@ export async function installDesktopBridge(
 				},
 				getAppVersion: async () => "1.4.0",
 				getProjectPreview: async () => ({ success: false, error: "Preview unavailable" }),
-				getAnnouncements: async () => ({ success: true, announcements: [] }),
 				loadCurrentProjectFile: async () => ({ success: false }),
 				createProjectFile: async () => {
 					document.documentElement.dataset.projectCreates = String(
@@ -110,16 +93,7 @@ export async function installDesktopBridge(
 				finishRecordingImport: success,
 				setCurrentRecordingSession: success,
 				setHasUnsavedChanges: success,
-				onAuthCallbackUrl: (callback: (url: string) => void) => {
-					const listener = (event: Event) =>
-						callback((event as CustomEvent<string>).detail);
-					window.addEventListener("recordly-test-auth-callback", listener);
-					return () =>
-						window.removeEventListener("recordly-test-auth-callback", listener);
-				},
 				onProjectThumbnailReady: subscribe,
-				getPendingAuthCallbackUrl: async () => null,
-				ackAuthCallbackUrl: success,
 				onMenuSaveProject: subscribe,
 				onMenuSaveProjectAs: subscribe,
 				onMenuLoadProject: subscribe,

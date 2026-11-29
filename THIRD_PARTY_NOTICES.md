@@ -2,7 +2,7 @@
 
 ## Voom
 
-Recordly Share includes code adapted from the Voom project:
+Earlier commits included Recordly Share, which adapted code from the Voom project. The service is no longer included in Linux Demo Recorder; this notice is retained for attribution:
 
 - Project: [Voom](https://github.com/aritropaul/voom)
 - Adapted component: `services/recordly-share/worker`

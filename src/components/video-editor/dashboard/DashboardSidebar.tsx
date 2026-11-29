@@ -1,13 +1,15 @@
-import { APP_ICON, APP_NAME, UPSTREAM_NAME, UPSTREAM_URL } from "@/lib/appIdentity";
-import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
+import {
+	APP_ICON,
+	APP_NAME,
+	PROJECT_ISSUES_URL,
+	UPSTREAM_NAME,
+	UPSTREAM_URL,
+} from "@/lib/appIdentity";
 import { RecordNewButton } from "./RecordNewButton";
-import { SidebarCards } from "./SidebarCards";
 import { FolderRow } from "./FolderRow";
-import { Cloud, File, GearSix, House, Plus, UserCircle } from "@/components/ui/icons";
+import { ChatDots, File, GearSix, House, Plus } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
-
-import type { DashboardProps } from "./types";
 
 import type { DashboardModel } from "./useDashboardModel";
 import { FOLDER_COLORS } from "./useProjectFolders";
@@ -22,10 +24,8 @@ export function DashboardSidebar({
 	metadata,
 	update,
 	navClass,
-	onSignIn,
-	accountLabel,
 }: Pick<
-	DashboardProps & DashboardModel,
+	DashboardModel,
 	| "busy"
 	| "run"
 	| "folders"
@@ -35,8 +35,6 @@ export function DashboardSidebar({
 	| "metadata"
 	| "update"
 	| "navClass"
-	| "onSignIn"
-	| "accountLabel"
 >) {
 	return (
 		<>
@@ -71,18 +69,6 @@ export function DashboardSidebar({
 					>
 						<House weight="fill" className="size-[18px]" />
 						Home
-					</Button>
-					<Button
-						variant="ghost"
-						className={navClass(section === "shared")}
-						aria-current={section === "shared" ? "page" : undefined}
-						onClick={() => setSection("shared")}
-					>
-						<Cloud
-							weight={section === "shared" ? "fill" : "regular"}
-							className="size-[18px]"
-						/>
-						Shared
 					</Button>
 					<Button
 						variant="ghost"
@@ -145,8 +131,6 @@ export function DashboardSidebar({
 					))}
 				</div>
 				<div className="space-y-1 pt-6">
-					<SidebarCards />
-					<FeedbackDialog showLabel className={navClass(false)} onSignIn={onSignIn} />
 					<Button
 						variant="ghost"
 						className={navClass(section === "settings")}
@@ -159,9 +143,13 @@ export function DashboardSidebar({
 						/>
 						Settings
 					</Button>
-					<Button variant="ghost" className={navClass(false)} onClick={onSignIn}>
-						<UserCircle weight="fill" className="size-[18px] shrink-0" />
-						<span className="truncate">{accountLabel || "Sign in"}</span>
+					<Button
+						variant="ghost"
+						className={navClass(false)}
+						onClick={() => void window.electronAPI.openExternalUrl(PROJECT_ISSUES_URL)}
+					>
+						<ChatDots className="size-[18px] shrink-0" />
+						Report an issue
 					</Button>
 				</div>
 			</aside>

@@ -25,9 +25,15 @@ Linux Demo Recorder is an independent, Linux-focused build based on [Recordly](h
 | Recording sync | Starts cursor timing from the browser recorder's startup event and preserves buffered audio time during startup. |
 | Recording controls | Allows Linux compositors to resize the floating recording panel. |
 | WebM/VP9 export | Handles recordings with incomplete VP9 codec metadata in both export decode paths. |
-| Local workflow | Record and edit without creating an account. Hosted sharing and sign-in services aren't provided by this build. |
+| Local workflow | Record, edit, transcribe, and export on your machine. No account, onboarding, or cloud setup. |
 
 See [Hyprland cursor capture](docs/hyprland-cursor-capture.md) for implementation details and a manual verification checklist.
+
+## Privacy and network use
+
+Recordings, projects, captions, and exports stay on your computer. There is no sign-in, hosted sharing, or remote diagnostics. No `.env` file is needed.
+
+The app checks GitHub for updates. If you choose **Download model** for captions, the app downloads the Whisper model; transcription itself runs locally. You can also select a model file you already have. Capture, editing, and export work offline. Use local media files and system fonts; remote media and Google Fonts imports aren't loaded.
 
 ## Build from source
 
@@ -67,7 +73,7 @@ Linux is the target of this fork. The source retains upstream Windows and macOS 
 
 ## Contribute
 
-Issues and pull requests are welcome. Linux capture, export reliability, and testing on more desktop environments are especially useful. For a capture or export bug, include your distro, X11 or Wayland session, compositor, and steps to reproduce. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome. Linux capture, export reliability, and testing on more desktop environments are especially useful. For a capture or export bug, include your distro, X11 or Wayland session, compositor, and steps to reproduce. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Linux release process](RELEASING.md).
 
 ## License and credits
 

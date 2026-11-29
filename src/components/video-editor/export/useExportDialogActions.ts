@@ -1,7 +1,7 @@
 import { type RefObject, useCallback } from "react";
 import { toast } from "@/components/ui/toast";
-import type { ExportFormat, ExportSettings } from "@/lib/exporter";
-import { resolveExportStartSettings, resolveShareExportSettings } from "../exportStartSettings";
+import type { ExportSettings } from "@/lib/exporter";
+import { resolveExportStartSettings } from "../exportStartSettings";
 import type { VideoPlaybackRef } from "../VideoPlayback";
 import type { useExportSession } from "./useExportSession";
 import type { useExportSettings } from "./useExportSettings";
@@ -15,10 +15,7 @@ type UseExportDialogActionsInput = {
 	hasCaptionsForSidecar: boolean;
 	settings: ExportSettingsState;
 	session: ExportSession;
-	handleExport: (
-		settings: ExportSettings,
-		options?: { destination?: "download" | "share" },
-	) => Promise<string | undefined>;
+	handleExport: (settings: ExportSettings) => Promise<void>;
 	showExportSuccessToast: (filePath: string) => void;
 };
 
@@ -50,39 +47,36 @@ export function useExportDialogActions({
 		session.setExportedFilePath(undefined);
 	}, [videoPath, session]);
 
-	const resolveCurrentSettings = useCallback(
-		(exportFormat: ExportFormat = settings.exportFormat) => {
-			const video = videoPlaybackRef.current?.video;
-			if (!videoPath) {
-				toast.error("No video loaded");
-				return null;
-			}
-			if (!video) {
-				toast.error("Video not ready");
-				return null;
-			}
-			if (video.videoWidth <= 0 || video.videoHeight <= 0) {
-				toast.error("Video metadata is still loading");
-				return null;
-			}
+	const resolveCurrentSettings = useCallback(() => {
+		const video = videoPlaybackRef.current?.video;
+		if (!videoPath) {
+			toast.error("No video loaded");
+			return null;
+		}
+		if (!video) {
+			toast.error("Video not ready");
+			return null;
+		}
+		if (video.videoWidth <= 0 || video.videoHeight <= 0) {
+			toast.error("Video metadata is still loading");
+			return null;
+		}
 
-			return resolveExportStartSettings({
-				sourceWidth: video.videoWidth,
-				sourceHeight: video.videoHeight,
-				exportFormat,
-				includeCaptionSidecar: hasCaptionsForSidecar && settings.includeCaptionSidecar,
-				exportEncodingMode: settings.exportEncodingMode,
-				exportQuality: settings.exportQuality,
-				mp4FrameRate: settings.mp4FrameRate,
-				exportBackendPreference: settings.exportBackendPreference,
-				exportPipelineModel: settings.exportPipelineModel,
-				gifFrameRate: settings.gifFrameRate,
-				gifLoop: settings.gifLoop,
-				gifSizePreset: settings.gifSizePreset,
-			});
-		},
-		[videoPath, videoPlaybackRef, hasCaptionsForSidecar, settings],
-	);
+		return resolveExportStartSettings({
+			sourceWidth: video.videoWidth,
+			sourceHeight: video.videoHeight,
+			exportFormat: settings.exportFormat,
+			includeCaptionSidecar: hasCaptionsForSidecar && settings.includeCaptionSidecar,
+			exportEncodingMode: settings.exportEncodingMode,
+			exportQuality: settings.exportQuality,
+			mp4FrameRate: settings.mp4FrameRate,
+			exportBackendPreference: settings.exportBackendPreference,
+			exportPipelineModel: settings.exportPipelineModel,
+			gifFrameRate: settings.gifFrameRate,
+			gifLoop: settings.gifLoop,
+			gifSizePreset: settings.gifSizePreset,
+		});
+	}, [videoPath, videoPlaybackRef, hasCaptionsForSidecar, settings]);
 
 	const handleStartExportFromDropdown = useCallback(() => {
 		const resolvedSettings = resolveCurrentSettings();
@@ -90,15 +84,7 @@ export function useExportDialogActions({
 		session.setExportError(null);
 		session.setExportedFilePath(undefined);
 		session.setShowExportDropdown(true);
-		void handleExport(resolvedSettings, { destination: "download" });
-	}, [resolveCurrentSettings, session, handleExport]);
-
-	const prepareExportForShare = useCallback(async () => {
-		const resolvedSettings = resolveCurrentSettings("mp4");
-		if (!resolvedSettings) return undefined;
-		session.setExportError(null);
-		session.setShowExportDropdown(true);
-		return handleExport(resolveShareExportSettings(resolvedSettings), { destination: "share" });
+		void handleExport(resolvedSettings);
 	}, [resolveCurrentSettings, session, handleExport]);
 
 	const handleCancelExport = useCallback(() => {
@@ -179,7 +165,6 @@ export function useExportDialogActions({
 	return {
 		handleOpenExportDropdown,
 		handleStartExportFromDropdown,
-		prepareExportForShare,
 		handleCancelExport,
 		handleExportDropdownClose,
 		handleRetrySaveExport,

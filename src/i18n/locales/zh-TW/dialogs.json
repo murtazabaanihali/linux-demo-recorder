@@ -21,27 +21,6 @@
 		"reopenSaveDialog": "再次開啟儲存對話框",
 		"savedSuccess": "{{format}} 已成功儲存！"
 	},
-	"addFont": {
-		"title": "新增 Google 字型",
-		"heading": "新增 Google 字型",
-		"description": "從 Google Fonts 新增自訂字型，用於註解文字。",
-		"urlLabel": "Google Fonts 匯入 URL",
-		"urlPlaceholder": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-		"urlHelp": "可在 Google Fonts 取得：選擇字型 → 點選「Get font」→ 複製 @import URL",
-		"nameLabel": "顯示名稱",
-		"namePlaceholder": "我的自訂字型",
-		"nameHelp": "此名稱會顯示在字型選擇器中",
-		"adding": "新增中...",
-		"addFont": "新增字型",
-		"enterUrl": "請輸入 Google Fonts 的匯入 URL",
-		"invalidUrl": "請輸入有效的 Google Fonts URL",
-		"enterName": "請輸入字型名稱",
-		"extractFailed": "無法從 URL 擷取字型系列名稱",
-		"addSuccess": "已成功新增字型「{{name}}」",
-		"addFailed": "新增字型失敗",
-		"loadTimeout": "字型載入時間過久。請檢查 URL 後再試一次。",
-		"loadFailed": "無法載入字型。請確認 Google Fonts URL 是否正確。"
-	},
 	"shortcutsConfig": {
 		"title": "鍵盤快捷鍵",
 		"configurable": "可自訂",

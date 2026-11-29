@@ -21,27 +21,6 @@
 		"reopenSaveDialog": "Opslagvenster opnieuw openen",
 		"savedSuccess": "{{format}} succesvol opgeslagen!"
 	},
-	"addFont": {
-		"title": "Google-lettertype toevoegen",
-		"heading": "Google-lettertype toevoegen",
-		"description": "Voeg een aangepast lettertype van Google Fonts toe om te gebruiken in je annotaties.",
-		"urlLabel": "Google Fonts import-URL",
-		"urlPlaceholder": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-		"urlHelp": "Haal dit op via Google Fonts: selecteer een lettertype → klik op \"Get font\" → kopieer de @import-URL",
-		"nameLabel": "Weergavenaam",
-		"namePlaceholder": "Mijn aangepast lettertype",
-		"nameHelp": "Zo verschijnt het lettertype in de lettertypekiezer",
-		"adding": "Toevoegen...",
-		"addFont": "Lettertype toevoegen",
-		"enterUrl": "Voer een Google Fonts import-URL in",
-		"invalidUrl": "Voer een geldige Google Fonts-URL in",
-		"enterName": "Voer een lettertypenaam in",
-		"extractFailed": "Kan lettertypefamilie niet uit URL extraheren",
-		"addSuccess": "Lettertype \"{{name}}\" succesvol toegevoegd",
-		"addFailed": "Lettertype toevoegen mislukt",
-		"loadTimeout": "Lettertype duurde te lang om te laden. Controleer de URL en probeer het opnieuw.",
-		"loadFailed": "Het lettertype kon niet worden geladen. Controleer of de Google Fonts-URL correct is."
-	},
 	"shortcutsConfig": {
 		"title": "Sneltoetsen",
 		"configurable": "Aanpasbaar",

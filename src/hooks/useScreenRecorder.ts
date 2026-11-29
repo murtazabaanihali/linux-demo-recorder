@@ -4,7 +4,6 @@ import { fixWebmDuration } from "@fix-webm-duration/fix";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { getEffectiveRecordingDurationMs } from "@/lib/mediaTiming";
-import { canStartLocalRecording } from "@/lib/auth/localRecordingAccess";
 import {
 	getVideoExtensionForMimeType,
 	isWebmMimeType,
@@ -549,23 +548,24 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 	}, []);
 
 	const preparePermissions = useCallback(async () => {
-		if (!(await canStartLocalRecording())) {
-			await window.electronAPI.showRecordingPermissions();
-			return false;
-		}
 		if ((await window.electronAPI.getPlatform()) !== "darwin") return true;
 		const [screen, accessibility] = await Promise.all([
 			window.electronAPI.getScreenRecordingPermissionStatus(),
 			window.electronAPI.getAccessibilityPermissionStatus(),
 		]);
-		if (
-			screen.success &&
-			screen.status === "granted" &&
-			accessibility.success &&
-			accessibility.trusted
-		)
-			return true;
-		await window.electronAPI.showRecordingPermissions();
+		if (!screen.success || !accessibility.success) {
+			toast.error("Could not check recording permissions. Try again or open System Settings.");
+			return false;
+		}
+		if (screen.status === "granted" && accessibility.trusted) return true;
+
+		const missingScreenAccess = screen.status !== "granted";
+		const result = missingScreenAccess
+			? await window.electronAPI.openScreenRecordingPreferences()
+			: await window.electronAPI.openAccessibilityPreferences();
+		if (!result.success) {
+			toast.error(result.error || "Could not open System Settings.");
+		}
 		return false;
 	}, []);
 

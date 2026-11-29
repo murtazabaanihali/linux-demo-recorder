@@ -16,7 +16,7 @@ import {
 	UploadSimple as Upload,
 } from "@/components/ui/icons";
 import { ColorControl, ColorPalette } from "@/components/ui/color-picker";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 
@@ -30,10 +30,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { ChoiceGroup, ChoiceItem } from "@/components/ui/choice-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { type CustomFont, getCustomFonts } from "@/lib/customFonts";
 import { cn } from "@/lib/utils";
 import { useScopedT } from "../../contexts/I18nContext";
-import { AddCustomFontDialog } from "./AddCustomFontDialog";
 import { getArrowComponent } from "./ArrowSvgs";
 import type { AnnotationRegion, AnnotationType, ArrowDirection, FigureData } from "./types";
 
@@ -73,17 +71,11 @@ export function AnnotationSettingsPanel({
 }: AnnotationSettingsPanelProps) {
 	const t = useScopedT("editor");
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
 
 	const fontFamilies = useMemo(
 		() => FONT_FAMILY_VALUES.map((f) => ({ value: f.value, label: t(f.labelKey) })),
 		[t],
 	);
-
-	// Load custom fonts on mount
-	useEffect(() => {
-		setCustomFonts(getCustomFonts());
-	}, []);
 
 	const colorPalette = [
 		"#FF0000", // Red
@@ -238,20 +230,15 @@ export function AnnotationSettingsPanel({
 														(font) =>
 															font.value ===
 															annotation.style.fontFamily,
-													) &&
-														!customFonts.some(
-															(font) =>
-																font.fontFamily ===
-																annotation.style.fontFamily,
-														) && (
-															<SelectItem
-																value={annotation.style.fontFamily}
-															>
-																{annotation.style.fontFamily
-																	.split(",")[0]
-																	.replace(/"/g, "")}
-															</SelectItem>
-														)}
+													) && (
+														<SelectItem
+															value={annotation.style.fontFamily}
+														>
+															{annotation.style.fontFamily
+																.split(",")[0]
+																.replace(/"/g, "")}
+														</SelectItem>
+													)}
 													{fontFamilies.map((font) => (
 														<SelectItem
 															key={font.value}
@@ -261,24 +248,6 @@ export function AnnotationSettingsPanel({
 															{font.label}
 														</SelectItem>
 													))}
-													{customFonts.length > 0 && (
-														<>
-															<div className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-																Custom Fonts
-															</div>
-															{customFonts.map((font) => (
-																<SelectItem
-																	key={font.id}
-																	value={font.fontFamily}
-																	style={{
-																		fontFamily: font.fontFamily,
-																	}}
-																>
-																	{font.name}
-																</SelectItem>
-															))}
-														</>
-													)}
 												</SelectContent>
 											</Select>
 										</div>
@@ -309,16 +278,6 @@ export function AnnotationSettingsPanel({
 												</SelectContent>
 											</Select>
 										</div>
-									</div>
-
-									{/* Add Custom Font Button */}
-									<div>
-										<AddCustomFontDialog
-											onFontAdded={(font) => {
-												setCustomFonts(getCustomFonts());
-												onStyleChange({ fontFamily: font.fontFamily });
-											}}
-										/>
 									</div>
 
 									{/* Formatting Toggles */}

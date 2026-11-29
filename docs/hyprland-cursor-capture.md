@@ -31,13 +31,9 @@ independent origin. Native capture startup is unchanged.
 The event is a muxer startup boundary, not a frame-accurate capture timestamp.
 This avoids applying an arbitrary fixed offset for startup latency.
 
-## Local-only builds
+## Recording access
 
-Linux Demo Recorder skips mandatory sign-in for local recording by default.
-A self-hosted build with authentication configured can opt back in by setting
-`VITE_SKIP_ONBOARDING=false` before building. Vite embeds the option at build
-time; setting it when launching an existing AppImage has no effect. This option
-does not grant access to cloud features or bypass OS capture permissions.
+No account, first-run setup, or environment variables are needed. Linux still uses the operating system's capture permissions and shows the system picker on Wayland.
 
 ## Manual verification
 

@@ -530,26 +530,22 @@ describe("source-specific webcam metadata", () => {
 
 describe("user preferences stay independent from projects and presets", () => {
 	afterEach(() => vi.unstubAllGlobals());
-	it("defaults Publish to Link and persists Local and export settings across reloads", () => {
+	it("keeps local export settings and ignores the old share destination", () => {
 		vi.stubGlobal("localStorage", createStorageMock());
-		expect(loadEditorPreferences().publishDestination).toBe("link");
+		expect(normalizeEditorPreferences({ publishDestination: "link" })).not.toHaveProperty(
+			"publishDestination",
+		);
 		saveEditorPreferences({
-			publishDestination: "local",
-			exportQuality: "high",
-			mp4FrameRate: 60,
-			includeCaptionSidecar: true,
-		});
-		expect(loadEditorPreferences()).toMatchObject({
-			publishDestination: "local",
 			exportQuality: "high",
 			mp4FrameRate: 60,
 			includeCaptionSidecar: true,
 		});
 		saveEditorPreferences({ wallpaper: "#123456" });
-		expect(loadEditorPreferences().publishDestination).toBe("local");
-		expect(normalizeEditorPreferences({ publishDestination: null }).publishDestination).toBe(
-			"link",
-		);
+		expect(loadEditorPreferences()).toMatchObject({
+			exportQuality: "high",
+			mp4FrameRate: 60,
+			includeCaptionSidecar: true,
+		});
 	});
 	it("drops export settings and machine paths from legacy presets", () => {
 		vi.stubGlobal("localStorage", createStorageMock());

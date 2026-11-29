@@ -1,5 +1,4 @@
 import { createSourceListPicker } from "../../sourceListPicker";
-import { writeAppSetting } from "../../appSettingsStore";
 import { getSessionCaptureSource, validateCaptureSource } from "../captureSelection";
 import { createRecordingEditorNavigation } from "../../recordingEditorNavigation";
 import { execFile } from "node:child_process";
@@ -657,15 +656,6 @@ body{background:transparent;overflow:hidden;width:100vw;height:100vh}
 			hud.focus();
 		} else {
 			createHudOverlayWindow();
-		}
-	});
-	ipcMain.handle("show-recording-permissions", () => {
-		if (isCursorCaptureActive) return;
-		writeAppSetting("recordly.onboarding.permissionsRequested", true);
-		setHudRecordingPreparationActive(false);
-		recordingNavigation.open(false);
-		for (const window of BrowserWindow.getAllWindows()) {
-			if (!window.isDestroyed()) window.webContents.send("recording-permissions-requested");
 		}
 	});
 	ipcMain.handle("show-project-dashboard", () => {

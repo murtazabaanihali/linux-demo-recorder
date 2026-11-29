@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => ({
 	selected: null as SelectedSource | null,
 	exec: vi.fn(),
 	windows: vi.fn(),
-	writeAppSetting: vi.fn(),
 	setHudRecordingPreparationActive: vi.fn(),
 }));
 vi.mock("electron", () => ({
@@ -24,7 +23,6 @@ vi.mock("electron", () => ({
 }));
 vi.mock("node:child_process", () => ({ execFile: mocks.exec }));
 vi.mock("node:util", () => ({ promisify: () => mocks.exec }));
-vi.mock("../../appSettingsStore", () => ({ writeAppSetting: mocks.writeAppSetting }));
 vi.mock("../../windows", () => ({
 	setHudRecordingPreparationActive: mocks.setHudRecordingPreparationActive,
 }));
@@ -98,37 +96,6 @@ function pickerFixture() {
 		select: (source: SelectedSource) =>
 			mocks.handlers.get("select-source")!({ sender: win.webContents }, source),
 	};
-}
-for (const operatingSystem of ["darwin", "win32", "linux"]) {
-	it(`opens recording onboarding from the HUD on ${operatingSystem}`, () => {
-		Object.defineProperty(process, "platform", { value: operatingSystem });
-		const picker = pickerFixture();
-		const send = vi.fn();
-		const destroyedSend = vi.fn();
-		mocks.windows.mockReturnValue([
-			{ isDestroyed: () => false, webContents: { send } },
-			{ isDestroyed: () => true, webContents: { send: destroyedSend } },
-		]);
-		mocks.handlers.get("show-recording-permissions")!();
-		expect(picker.createEditor).toHaveBeenCalledOnce();
-		expect(mocks.writeAppSetting).toHaveBeenCalledWith(
-			"recordly.onboarding.permissionsRequested",
-			true,
-		);
-		expect(mocks.setHudRecordingPreparationActive).toHaveBeenCalledWith(false);
-		expect(send).toHaveBeenCalledWith("recording-permissions-requested");
-		expect(destroyedSend).not.toHaveBeenCalled();
-	});
-	it(`keeps recording onboarding closed during active capture on ${operatingSystem}`, () => {
-		Object.defineProperty(process, "platform", { value: operatingSystem });
-		const picker = pickerFixture();
-		mocks.recording = true;
-		mocks.handlers.get("show-recording-permissions")!();
-		expect(picker.createEditor).not.toHaveBeenCalled();
-		expect(mocks.writeAppSetting).not.toHaveBeenCalled();
-		expect(mocks.setHudRecordingPreparationActive).not.toHaveBeenCalled();
-		expect(mocks.windows).not.toHaveBeenCalled();
-	});
 }
 it("never enumerates or previews Wayland sources before recording", async () => {
 	vi.stubEnv("XDG_SESSION_TYPE", "wayland");

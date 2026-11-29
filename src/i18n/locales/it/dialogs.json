@@ -21,27 +21,6 @@
 		"reopenSaveDialog": "Riapri finestra di salvataggio",
 		"savedSuccess": "{{format}} salvato con successo!"
 	},
-	"addFont": {
-		"title": "Aggiungi Google Font",
-		"heading": "Aggiungi Google Font",
-		"description": "Aggiungi un font personalizzato da Google Fonts da usare nelle annotazioni.",
-		"urlLabel": "URL di importazione Google Fonts",
-		"urlPlaceholder": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-		"urlHelp": "Recupera l'URL da Google Fonts: seleziona un font → clicca \"Get font\" → copia l'URL @import",
-		"nameLabel": "Nome visualizzato",
-		"namePlaceholder": "Il mio font personalizzato",
-		"nameHelp": "Questo è il nome con cui il font apparirà nel selettore",
-		"adding": "Aggiunta in corso...",
-		"addFont": "Aggiungi font",
-		"enterUrl": "Inserisci un URL di importazione Google Fonts",
-		"invalidUrl": "Inserisci un URL Google Fonts valido",
-		"enterName": "Inserisci un nome per il font",
-		"extractFailed": "Impossibile estrarre la famiglia di font dall'URL",
-		"addSuccess": "Font \"{{name}}\" aggiunto con successo",
-		"addFailed": "Aggiunta del font non riuscita",
-		"loadTimeout": "Il caricamento del font ha richiesto troppo tempo. Verifica l'URL e riprova.",
-		"loadFailed": "Impossibile caricare il font. Verifica che l'URL Google Fonts sia corretto."
-	},
 	"shortcutsConfig": {
 		"title": "Scorciatoie da tastiera",
 		"configurable": "Configurabile",

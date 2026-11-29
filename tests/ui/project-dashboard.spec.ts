@@ -289,7 +289,7 @@ test("deletion refreshes the grid and keeps unselected projects", async ({ page 
 	await expect(home.getByRole("button", { name: "Keep", exact: true })).toBeVisible();
 });
 
-test("cards rename inline, preserve folder chips and use existing share links", async ({
+test("cards rename inline and preserve folder chips without exposing legacy share links", async ({
 	page,
 }) => {
 	await installDesktopBridge(page);
@@ -315,22 +315,13 @@ test("cards rename inline, preserve folder chips and use existing share links", 
 			entry = { ...entry, path: `/projects/${name}.recordly`, name };
 			return { success: true, path: entry.path };
 		};
-		window.electronAPI.openExternalUrl = async (url) => {
-			document.documentElement.dataset.openedUrl = url;
-			return { success: true };
-		};
 	});
 	await page.goto("/?windowType=editor");
 	await page.getByRole("button", { name: "Home", exact: true }).click();
 	const home = page.getByRole("dialog", { name: "Projects dashboard" });
 	await expect(home.getByRole("button", { name: "Remove Demo from Work" })).toContainText("Work");
 	await home.getByRole("button", { name: "Options for Demo" }).click();
-	await page.getByRole("menuitem", { name: "View in web", exact: true }).click();
-	await expect(page.locator("html")).toHaveAttribute(
-		"data-opened-url",
-		"https://example.com/shared/demo",
-	);
-	await home.getByRole("button", { name: "Options for Demo" }).click();
+	await expect(page.getByRole("menuitem", { name: "View in web", exact: true })).toHaveCount(0);
 	await page.getByRole("menuitem", { name: "Rename", exact: true }).click();
 	const renameInput = home.getByRole("textbox", { name: "Project name" });
 	await expect(renameInput).toBeFocused();
@@ -347,7 +338,7 @@ test("cards rename inline, preserve folder chips and use existing share links", 
 		"Work",
 	);
 	await home.getByRole("button", { name: "Options for Renamed" }).click();
-	await expect(page.getByRole("menuitem", { name: "View in web", exact: true })).toBeVisible();
+	await expect(page.getByRole("menuitem", { name: "View in web", exact: true })).toHaveCount(0);
 });
 
 test("dashboard supports creation sort, independent folders, shared settings and precise captions", async ({

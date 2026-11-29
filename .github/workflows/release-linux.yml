@@ -1,0 +1,148 @@
+name: Publish stable Linux release
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Check for a stable version bump
+    if: github.repository == 'murtazabaanihali/linux-demo-recorder'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compare package versions across the push
+        id: version
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$BEFORE_SHA" == 0000000000000000000000000000000000000000 ]]; then
+            echo "No previous main commit to compare."
+            exit 0
+          fi
+          [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+          git show "$BEFORE_SHA:package.json" > "$RUNNER_TEMP/previous-package.json"
+
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+
+          const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+          const previous = readJson(join(process.env.RUNNER_TEMP, 'previous-package.json')).version;
+          const { version } = readJson('package.json');
+          if (version === previous) {
+            console.log(`Version is still ${version}; skipping release.`);
+            process.exit(0);
+          }
+
+          const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+          const baseVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?=$|[-+])/;
+          const next = typeof version === 'string' && version.match(stableVersion);
+          if (!next) {
+            console.log('Only stable X.Y.Z versions are published by this workflow.');
+            process.exit(0);
+          }
+          const old = typeof previous === 'string' && previous.match(baseVersion);
+          if (!old) throw new Error(`Invalid previous package version: ${previous}`);
+
+          const delta = next.slice(1).map((part, i) => BigInt(part) - BigInt(old[i + 1]))
+            .find((difference) => difference !== 0n) ?? 0n;
+          if (delta < 0n || (delta === 0n && previous[old[0].length] !== '-')) {
+            throw new Error(`The stable version must increase: ${previous} → ${version}`);
+          }
+
+          const lock = readJson('package-lock.json');
+          if (lock.version !== version || lock.packages?.['']?.version !== version) {
+            throw new Error('package-lock.json must have the same version as package.json.');
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `tag=v${version}\n`);
+          NODE
+
+  build:
+    name: Build and check production AppImage
+    needs: plan
+    if: needs.plan.outputs.tag != ''
+    uses: ./.github/workflows/build.yml
+    with:
+      release-checks: true
+
+  publish:
+    name: Publish GitHub release
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: linux-stable-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64-appimage
+          path: assets
+
+      - name: Verify and publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          stable_tag='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          [[ "$RELEASE_TAG" =~ $stable_tag ]]
+
+          # Don't overwrite a release or point the updater back at an older build.
+          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | [.tag_name, .draft, .prerelease] | @tsv')
+          while IFS=$'\t' read -r existing draft prerelease; do
+            if [[ "$existing" == "$RELEASE_TAG" ]]; then
+              if [[ "$draft" == true ]]; then
+                echo "::error::A draft for $RELEASE_TAG already exists. Review it before retrying."
+                exit 1
+              fi
+              echo "$RELEASE_TAG is already published; nothing to do."
+              exit 0
+            fi
+            if [[ "$draft" == false && "$prerelease" == false && "$existing" =~ $stable_tag ]]; then
+              if [[ $(printf '%s\n' "$RELEASE_TAG" "$existing" | sort -V | tail -n 1) == "$existing" ]]; then
+                echo "Newer stable release $existing is already published; skipping $RELEASE_TAG."
+                exit 0
+              fi
+            fi
+          done <<< "$releases"
+
+          if git ls-remote --exit-code --refs "https://github.com/$GH_REPO.git" "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Remote tag $RELEASE_TAG already exists without a matching release."
+            exit 1
+          else
+            result=$?
+            if [[ "$result" -ne 2 ]]; then exit "$result"; fi
+          fi
+
+          shopt -s nullglob
+          images=(assets/*.AppImage)
+          blocks=(assets/*.blockmap)
+          [[ "${#images[@]}" -eq 1 ]]
+          test -s "${images[0]}"
+          test -s assets/latest-linux.yml
+          test -s assets/SHA256SUMS-linux.txt
+          (cd assets && sha256sum --strict --check SHA256SUMS-linux.txt)
+
+          # With assets, gh creates a draft, uploads the files, then publishes.
+          gh release create "$RELEASE_TAG" \
+            "${images[@]}" "${blocks[@]}" assets/latest-linux.yml assets/SHA256SUMS-linux.txt \
+            --repo "$GH_REPO" --target "$GITHUB_SHA" \
+            --title "Linux Demo Recorder $RELEASE_TAG" --generate-notes --latest

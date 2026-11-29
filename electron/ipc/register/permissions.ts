@@ -29,18 +29,6 @@ export function registerPermissionHandlers() {
 		};
 	});
 
-	ipcMain.handle("request-accessibility-permission", () => {
-		if (process.platform !== "darwin") {
-			return { success: true, trusted: true, prompted: false };
-		}
-
-		return {
-			success: true,
-			trusted: systemPreferences.isTrustedAccessibilityClient(true),
-			prompted: true,
-		};
-	});
-
 	ipcMain.handle("get-screen-recording-permission-status", () => {
 		if (process.platform !== "darwin") {
 			return { success: true, status: "granted" };
@@ -88,7 +76,10 @@ export function registerPermissionHandlers() {
 		}
 
 		try {
-			await shell.openExternal(getMacPrivacySettingsUrl("accessibility"));
+			// Register the app with macOS on first use before opening its settings page.
+			if (!systemPreferences.isTrustedAccessibilityClient(true)) {
+				await shell.openExternal(getMacPrivacySettingsUrl("accessibility"));
+			}
 			return { success: true };
 		} catch (error) {
 			console.error("Failed to open Accessibility preferences:", error);

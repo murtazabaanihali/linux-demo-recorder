@@ -21,27 +21,6 @@
 		"reopenSaveDialog": "Снова открыть окно сохранения",
 		"savedSuccess": "{{format}} успешно сохранён!"
 	},
-	"addFont": {
-		"title": "Google Fonts",
-		"heading": "Добавить Google Font",
-		"description": "Добавьте шрифт из Google Fonts для использования в аннотациях.",
-		"urlLabel": "Ссылка на импорт из Google Fonts",
-		"urlPlaceholder": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-		"urlHelp": "Выберите шрифт на Google Fonts → нажмите \"Get font\" → скопируйте ссылку из блока @import",
-		"nameLabel": "Название шрифта",
-		"namePlaceholder": "Мой шрифт",
-		"nameHelp": "Так он будет отображаться в списке",
-		"adding": "Добавление...",
-		"addFont": "Добавить шрифт",
-		"enterUrl": "Введите ссылку для импорта из Google Fonts",
-		"invalidUrl": "Введите корректную ссылку на Google Fonts",
-		"enterName": "Введите название шрифта",
-		"extractFailed": "Не удалось определить семейство шрифтов по ссылке",
-		"addSuccess": "Шрифт \"{{name}}\" успешно добавлен",
-		"addFailed": "Не удалось добавить шрифт",
-		"loadTimeout": "Шрифт загружается слишком долго. Проверьте ссылку и попробуйте снова.",
-		"loadFailed": "Не удалось загрузить шрифт. Проверьте ссылку на Google Fonts."
-	},
 	"shortcutsConfig": {
 		"title": "Сочетания клавиш",
 		"configurable": "Настраиваемые",

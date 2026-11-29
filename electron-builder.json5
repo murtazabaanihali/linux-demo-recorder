@@ -11,12 +11,6 @@
     "electron/native/bin/**"
   ],
   "productName": "Linux Demo Recorder",
-  "protocols": [
-    {
-      "name": "Linux Demo Recorder authentication",
-      "schemes": ["linux-demo-recorder"]
-    }
-  ],
   "npmRebuild": true,
   "buildDependenciesFromSource": true,
   "compression": "normal",
